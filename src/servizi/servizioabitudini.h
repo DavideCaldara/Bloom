@@ -20,9 +20,11 @@ public:
     std::vector<Abitudine> archiviate();
 
     // La nuova abitudine va in fondo all'elenco. Il minimo vale solo per quelle da fare.
-    std::string aggiungi(const std::string &nome, TipoAbitudine tipo, const std::string &descrizioneMinimo);
+    std::string aggiungi(const std::string &nome, TipoAbitudine tipo, const std::string &descrizioneMinimo,
+                         const AspettoAbitudine &aspetto = {});
     // Il tipo non si cambia: darebbe un altro senso ai segni già messi.
-    std::string modifica(Id id, const std::string &nome, const std::string &descrizioneMinimo);
+    std::string modifica(Id id, const std::string &nome, const std::string &descrizioneMinimo,
+                         const AspettoAbitudine &aspetto);
     // Scambia l'abitudine con quella prima (verso < 0) o dopo; ai bordi non fa nulla.
     void sposta(Id id, int verso);
     // Da oggi non è più attiva; i segni restano.

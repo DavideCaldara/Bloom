@@ -3,7 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 
 // Riga di un'abitudine in un giorno: un tocco la segna, una pressione lunga apre gli stati.
-AbstractButton {
+Premibile {
     id: riga
 
     required property int abitudineId
@@ -12,6 +12,8 @@ AbstractButton {
     required property int stato
     required property bool daEvitare
     required property string descrizioneMinimo
+    required property string colore
+    required property string icona
     property color fondo: Stile.riquadro
 
     padding: 16
@@ -28,7 +30,10 @@ AbstractButton {
     contentItem: RowLayout {
         spacing: 16
 
-        Cerchio { stato: riga.stato }
+        Cerchio {
+            stato: riga.stato
+            tinta: Stile.coloreAbitudine(riga.colore)
+        }
 
         ColumnLayout {
             Layout.fillWidth: true
@@ -51,6 +56,11 @@ AbstractButton {
                 color: Stile.testoSecondario
                 wrapMode: Text.Wrap
             }
+        }
+        Icona {
+            visible: riga.icona.length > 0
+            nome: riga.icona
+            colore: Stile.coloreAbitudine(riga.colore)
         }
     }
 }

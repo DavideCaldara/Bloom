@@ -62,7 +62,7 @@ Page {
             ScrollBar.vertical: ScrollBar { }
             model: pagina.diario.passate
 
-            delegate: AbstractButton {
+            delegate: Premibile {
                 id: voce
 
                 required property string giorno

@@ -33,8 +33,10 @@ public:
     QString errore() const { return m_errore; }
 
     // Restituiscono vero se l'azione è riuscita.
-    Q_INVOKABLE bool aggiungi(const QString &nome, bool daEvitare, const QString &descrizioneMinimo);
-    Q_INVOKABLE bool modifica(qint64 id, const QString &nome, const QString &descrizioneMinimo);
+    Q_INVOKABLE bool aggiungi(const QString &nome, bool daEvitare, const QString &descrizioneMinimo,
+                              const QString &colore, const QString &icona);
+    Q_INVOKABLE bool modifica(qint64 id, const QString &nome, const QString &descrizioneMinimo,
+                              const QString &colore, const QString &icona);
     Q_INVOKABLE bool sposta(qint64 id, int verso);
     Q_INVOKABLE bool archivia(qint64 id);
     Q_INVOKABLE bool ripristina(qint64 id);

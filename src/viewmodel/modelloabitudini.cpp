@@ -1,5 +1,6 @@
 #include "viewmodel/modelloabitudini.h"
 
+#include <algorithm>
 #include <utility>
 
 namespace bloom {
@@ -21,6 +22,8 @@ QVariant ModelloAbitudini::data(const QModelIndex &indice, int ruolo) const
     case RuoloStato: return static_cast<int>(riga.stato);
     case RuoloDaEvitare: return riga.daEvitare;
     case RuoloDescrizioneMinimo: return riga.descrizioneMinimo;
+    case RuoloColore: return riga.colore;
+    case RuoloIcona: return riga.icona;
     default: return {};
     }
 }
@@ -34,31 +37,57 @@ QHash<int, QByteArray> ModelloAbitudini::roleNames() const
         {RuoloStato, "stato"},
         {RuoloDaEvitare, "daEvitare"},
         {RuoloDescrizioneMinimo, "descrizioneMinimo"},
+        {RuoloColore, "colore"},
+        {RuoloIcona, "icona"},
     };
 }
 
 void ModelloAbitudini::imposta(std::vector<Riga> righe)
 {
-    if (righe.size() != m_righe.size()) {
-        beginResetModel();
-        m_righe = std::move(righe);
-        endResetModel();
-        return;
+    for (std::size_t i = m_righe.size(); i-- > 0;) {
+        if (std::ranges::find(righe, m_righe[i].id, &Riga::id) != righe.end())
+            continue;
+        beginRemoveRows({}, static_cast<int>(i), static_cast<int>(i));
+        m_righe.erase(m_righe.begin() + static_cast<std::ptrdiff_t>(i));
+        endRemoveRows();
     }
+    // Da qui le righe rimaste ci sono tutte nel nuovo elenco: si sistema una posizione per volta.
     for (std::size_t i = 0; i < righe.size(); ++i) {
+        const int posizione = static_cast<int>(i);
+        const auto qui = m_righe.begin() + static_cast<std::ptrdiff_t>(i);
+        const auto trovata = std::ranges::find(qui, m_righe.end(), righe[i].id, &Riga::id);
+        if (trovata == m_righe.end()) {
+            beginInsertRows({}, posizione, posizione);
+            m_righe.insert(qui, std::move(righe[i]));
+            endInsertRows();
+            continue;
+        }
+        if (trovata != qui) {
+            const int origine = static_cast<int>(trovata - m_righe.begin());
+            beginMoveRows({}, origine, origine, {}, posizione);
+            std::rotate(qui, trovata, trovata + 1);
+            endMoveRows();
+        }
         if (righe[i] == m_righe[i])
             continue;
         m_righe[i] = std::move(righe[i]);
-        const QModelIndex indice = index(static_cast<int>(i));
-        emit dataChanged(indice, indice);
+        emit dataChanged(index(posizione), index(posizione));
     }
+}
+
+ModelloAbitudini::Riga ModelloAbitudini::rigaBase(const Abitudine &abitudine)
+{
+    Riga riga;
+    riga.id = abitudine.id;
+    riga.nome = QString::fromStdString(abitudine.nome);
+    riga.colore = QString::fromStdString(abitudine.aspetto.colore);
+    riga.icona = QString::fromStdString(abitudine.aspetto.icona);
+    return riga;
 }
 
 ModelloAbitudini::Riga ModelloAbitudini::rigaDelGiorno(const AbitudineDelGiorno &a)
 {
-    Riga riga;
-    riga.id = a.abitudine.id;
-    riga.nome = QString::fromStdString(a.abitudine.nome);
+    Riga riga = rigaBase(a.abitudine);
     riga.daEvitare = a.abitudine.tipo == TipoAbitudine::DaEvitare;
     riga.descrizioneMinimo = QString::fromStdString(a.abitudine.descrizioneMinimo.value_or(std::string()));
     riga.stato = stato(a.stato);

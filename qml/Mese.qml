@@ -13,6 +13,19 @@ ColumnLayout {
     required property ModelloGiorni giorni
     signal giornoToccato(string giorno)
 
+    // Mentre si cambia mese le caselle prendono subito i colori nuovi.
+    property bool cambioMese: false
+
+    function cambia(verso: int): void {
+        cambioMese = true
+        if (verso > 0)
+            andamento.vaiAlSuccessivo()
+        else
+            andamento.vaiAlPrecedente()
+        cambioMese = false
+        entrata.parti(verso)
+    }
+
     readonly property real lato: Math.max(Stile.altezzaTocco, Math.min(64, Math.floor((width - 2 * Stile.margine) / 7)))
 
     spacing: 4
@@ -26,11 +39,12 @@ ColumnLayout {
             nome: "indietro"
             text: qsTr("Mese precedente")
             enabled: mese.andamento.haPrecedente
-            onClicked: mese.andamento.vaiAlPrecedente()
+            onClicked: mese.cambia(-1)
         }
         Label {
             Layout.fillWidth: true
             text: mese.andamento.mese
+            opacity: griglia.opacity
             color: Stile.testo
             font.pixelSize: 20
             font.weight: Font.Bold
@@ -42,7 +56,7 @@ ColumnLayout {
             nome: "avanti"
             text: qsTr("Mese successivo")
             enabled: mese.andamento.haSuccessivo
-            onClicked: mese.andamento.vaiAlSuccessivo()
+            onClicked: mese.cambia(1)
         }
     }
 
@@ -64,10 +78,18 @@ ColumnLayout {
         }
     }
 
+    EntrataLaterale {
+        id: entrata
+        contenuto: griglia
+        spostamento: spostamentoGriglia
+    }
+
     Item {
+        id: griglia
         Layout.alignment: Qt.AlignHCenter
         implicitWidth: 7 * mese.lato
         implicitHeight: mese.andamento.settimane * mese.lato
+        transform: Translate { id: spostamentoGriglia }
 
         Repeater {
             model: mese.giorni
@@ -77,6 +99,7 @@ ColumnLayout {
                 y: settimana * mese.lato
                 width: mese.lato
                 height: mese.lato
+                sfumata: !mese.cambioMese
                 onClicked: mese.giornoToccato(giorno)
             }
         }

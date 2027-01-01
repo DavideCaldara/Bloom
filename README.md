@@ -221,7 +221,7 @@ In più: esporta una seconda volta scegliendo lo stesso file, se il selettore lo
 
 ## Provare la tappa 7
 
-Con lo stesso percorso di Qt e un database di prova nuovo. Senza `--tema` l'app segue il tema di Windows; `--tema chiaro` o `--tema scuro` lo forza per quella esecuzione.
+Con lo stesso percorso di Qt e un database di prova nuovo. Senza `--tema` vale la scelta nelle impostazioni, all'inizio Automatico, che qui segue Windows; `--tema chiaro` o `--tema scuro` lo forza all'avvio, senza salvarlo.
 
 ```powershell
 .\build\desktop\bloom.exe --database "$env:TEMP\bloom-tema.db" --simula-giorni 29 --tema scuro
@@ -231,7 +231,7 @@ Con lo stesso percorso di Qt e un database di prova nuovo. Senza `--tema` l'app 
 2. Tocca l'abitudine: la spunta nel cerchio si legge e spunta il fiore. Apri «Gestisci» e crea un'abitudine con un minimo; in Oggi tienila premuta e scegli «Al minimo».
 3. Nel Diario scrivi una riga inventata e scegli un umore: testo, umori e «Salva pagina» si leggono.
 4. In Andamento i giorni con più cura sono i più luminosi, e la legenda segue lo stesso ordine. Apri un giorno, poi il calendario di un'abitudine.
-5. In Impostazioni guarda l'avviso di «Esporta backup» e apri Novità: in cima c'è la 0.2.0, e in fondo alle impostazioni «Bloom 0.2.0».
+5. In Impostazioni guarda l'avviso di «Esporta backup» e apri Novità: in cima c'è la 0.3.0, e in fondo alle impostazioni «Bloom 0.3.0».
 
 Chiudi e riapri lo stesso database con il tema chiaro: cambiano solo i suggerimenti nei campi, come «Nome», un po' più scuri di prima:
 
@@ -246,6 +246,16 @@ Poi senza `--tema`, per il cambio ad app aperta:
 ```
 
 6. Nel Diario scrivi una parola e, senza aspettare «Salvata», cambia la modalità dell'app in Impostazioni di Windows › Personalizzazione › Colori. I colori cambiano subito e il testo resta. Ripeti con una finestra aperta, per esempio «Nuova abitudine». Alla fine rimetti la modalità di prima.
+
+Con la stessa finestra aperta:
+
+7. In Impostazioni scegli Chiaro, poi Scuro: il tema cambia subito. Chiudi e riapri con lo stesso comando: la scelta è rimasta. Rimetti Automatico.
+8. In «Gestisci» modifica un'abitudine e tocca «Colore e icona»: scegline uno per tipo, «Fatto», poi «Salva». Li ritrovi in Oggi, in Andamento e nella finestra di un giorno. Riapri: sono rimasti. Torna a Verde e «nessuna icona»: l'abitudine è come prima. «Annulla» non salva la scelta.
+9. In «Gestisci» sposta una riga, archiviane una e ripristinala: le altre scorrono al loro posto.
+10. Passa da una scheda all'altra e da un mese all'altro: il contenuto entra dal lato giusto. Segna un giorno passato: il colore sfuma.
+11. In Oggi tocca un'abitudine: la riga cede appena e la frase di Bloom sfuma. Nel Diario sfumano anche l'umore scelto e «Salvata».
+
+Chi usava già l'app ritrova abitudini, segni e diario: il database si aggiorna da solo alla prima apertura. Per provarlo usa il database di una tappa precedente.
 
 Sul telefono, in più: con il tema scuro l'avvio ha lo sfondo scuro e passa all'app senza lampi; l'icona resta chiara; ora, batteria e comandi in basso si leggono nei due temi, anche cambiando tema dalle impostazioni rapide con Bloom aperta.
 

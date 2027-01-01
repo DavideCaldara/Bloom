@@ -146,12 +146,14 @@ Page {
                 id: elenco
                 model: pagina.andamento.abitudini
 
-                delegate: AbstractButton {
+                delegate: Premibile {
                     id: voce
 
                     required property int abitudineId
                     required property string nome
                     required property string dettaglio
+                    required property string colore
+                    required property string icona
 
                     Layout.fillWidth: true
                     Layout.leftMargin: Stile.margine
@@ -171,6 +173,11 @@ Page {
                     }
                     contentItem: RowLayout {
                         spacing: 12
+
+                        SegnoAbitudine {
+                            colore: voce.colore
+                            icona: voce.icona
+                        }
 
                         ColumnLayout {
                             Layout.fillWidth: true

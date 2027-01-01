@@ -232,9 +232,7 @@ void AndamentoViewModel::leggiMese()
 
     std::vector<ModelloAbitudini::Riga> abitudini;
     for (const Abitudine &abitudine : m_servizio.abitudini()) {
-        ModelloAbitudini::Riga riga;
-        riga.id = abitudine.id;
-        riga.nome = QString::fromStdString(abitudine.nome);
+        ModelloAbitudini::Riga riga = ModelloAbitudini::rigaBase(abitudine);
         if (abitudine.archiviata())
             riga.dettaglio = tr("In archivio");
         abitudini.push_back(std::move(riga));

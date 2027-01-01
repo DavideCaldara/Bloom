@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Controls
 
 // Pulsante con la sola icona; il testo serve a chi usa un lettore di schermo.
-AbstractButton {
+Premibile {
     id: pulsante
 
     required property string nome

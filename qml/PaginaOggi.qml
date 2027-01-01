@@ -107,9 +107,9 @@ Page {
                         stadio: pagina.bloom.stadioVisto
                         nomeStadio: pagina.bloom.nome
                     }
-                    Label {
+                    TestoSfumato {
                         Layout.fillWidth: true
-                        text: pagina.bloom.frase || pagina.oggi.frase
+                        frase: pagina.bloom.frase || pagina.oggi.frase
                         color: Stile.testo
                         font.pixelSize: Stile.testoGrande
                         wrapMode: Text.Wrap
@@ -182,7 +182,7 @@ Page {
                 wrapMode: Text.Wrap
             }
 
-            AbstractButton {
+            Premibile {
                 id: invitoDiario
                 Layout.fillWidth: true
                 Layout.topMargin: 14

@@ -15,7 +15,7 @@ RowLayout {
     Repeater {
         model: [PaginaDiarioViewModel.Pesante, PaginaDiarioViewModel.CosiCosi, PaginaDiarioViewModel.Serena]
 
-        delegate: AbstractButton {
+        delegate: Premibile {
             id: voce
 
             required property int modelData
@@ -35,8 +35,16 @@ RowLayout {
             background: Rectangle {
                 radius: height / 2
                 color: Stile.coloreUmore(voce.modelData)
-                border.width: voce.scelto || voce.visualFocus ? 2 : 0
-                border.color: Stile.accento
+
+                Rectangle {
+                    anchors.fill: parent
+                    radius: parent.radius
+                    color: "transparent"
+                    border.width: 2
+                    border.color: Stile.accento
+                    opacity: voce.scelto || voce.visualFocus ? 1 : 0
+                    Behavior on opacity { NumberAnimation { duration: 180 } }
+                }
             }
             contentItem: Label {
                 text: voce.text

@@ -12,12 +12,14 @@ DialogoBase {
     property int stato: ModelloAbitudini.NonSegnato
     property bool daEvitare: false
     property string descrizioneMinimo
+    property string colore
 
     signal scelto(int abitudineId, int stato)
 
     // Apre gli stati di una riga, dopo una pressione lunga.
     function apri(riga: RigaAbitudine): void {
         abitudineId = riga.abitudineId
+        colore = riga.colore
         apriCon(riga.nome, riga.stato, riga.daEvitare, riga.descrizioneMinimo)
     }
 
@@ -65,7 +67,10 @@ DialogoBase {
                 contentItem: RowLayout {
                     spacing: 14
 
-                    Cerchio { stato: voce.modelData.stato }
+                    Cerchio {
+                        stato: voce.modelData.stato
+                        tinta: Stile.coloreAbitudine(dialogo.colore)
+                    }
                     Label {
                         Layout.fillWidth: true
                         text: voce.text

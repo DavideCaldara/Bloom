@@ -15,6 +15,7 @@
 #include "viewmodel/bloomviewmodel.h"
 #include "viewmodel/diarioviewmodel.h"
 #include "viewmodel/oggiviewmodel.h"
+#include "viewmodel/preferenzeviewmodel.h"
 
 #include <QDateTime>
 #include <QDir>
@@ -26,7 +27,6 @@
 #include <QQuickStyle>
 #include <QQuickWindow>
 #include <QStandardPaths>
-#include <QStyleHints>
 #include <QtDebug>
 
 #include <cstdio>
@@ -139,15 +139,16 @@ int main(int argc, char *argv[])
 
     QLocale::setDefault(QLocale(QLocale::Italian, QLocale::Italy));
     QQuickStyle::setStyle(QStringLiteral("Material"));
-    // «--tema chiaro|scuro» (sviluppo): senza, si segue il tema del telefono.
+    PreferenzeViewModel preferenze(percorsoDatabase);
+    // «--tema chiaro|scuro» (sviluppo): forza un tema per questa esecuzione, senza salvarlo.
     if (const qsizetype indice = argomenti.indexOf(QStringLiteral("--tema")); indice >= 0) {
         const QString tema = argomenti.value(indice + 1);
         if (tema != QStringLiteral("chiaro") && tema != QStringLiteral("scuro")) {
             scrivi("Dopo --tema serve chiaro o scuro.\n", stderr);
             return 1;
         }
-        QGuiApplication::styleHints()->setColorScheme(
-            tema == QStringLiteral("scuro") ? Qt::ColorScheme::Dark : Qt::ColorScheme::Light);
+        preferenze.applicaPerProva(tema == QStringLiteral("scuro") ? PreferenzeViewModel::Scuro
+                                                                   : PreferenzeViewModel::Chiaro);
     }
 
     if (QFontDatabase::addApplicationFont(QStringLiteral(":/qt/qml/Bloom/font/Nunito.ttf")) < 0)
@@ -233,6 +234,7 @@ int main(int argc, char *argv[])
         {QStringLiteral("andamento"), QVariant::fromValue(&andamento)},
         {QStringLiteral("bloom"), QVariant::fromValue(&piantina)},
         {QStringLiteral("backup"), QVariant::fromValue(&backup)},
+        {QStringLiteral("preferenze"), QVariant::fromValue(&preferenze)},
     });
     motore.loadFromModule("Bloom", "Main");
     nascondiSplashAndroid(motore);

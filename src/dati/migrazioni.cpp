@@ -55,9 +55,17 @@ void migrazione1(const QSqlDatabase &db)
     sql::eseguiDiretto(db, QStringLiteral("INSERT INTO stato_bloom(id) VALUES(1)"));
 }
 
+// Colore e icona, facoltativi. I nomi non sono vincolati: il catalogo può crescere senza migrazioni.
+void migrazione2(const QSqlDatabase &db)
+{
+    sql::eseguiDiretto(db, QStringLiteral("ALTER TABLE abitudini ADD COLUMN colore TEXT"));
+    sql::eseguiDiretto(db, QStringLiteral("ALTER TABLE abitudini ADD COLUMN icona TEXT"));
+}
+
 // Una migrazione pubblicata non si modifica più: si aggiunge la successiva.
 constexpr Migrazione migrazioni[] = {
     {1, migrazione1},
+    {2, migrazione2},
 };
 
 } // namespace

@@ -58,25 +58,29 @@ int ServizioAbitudini::ultimoOrdine()
     return ultimo;
 }
 
-std::string ServizioAbitudini::aggiungi(const std::string &nome, TipoAbitudine tipo, const std::string &descrizioneMinimo)
+std::string ServizioAbitudini::aggiungi(const std::string &nome, TipoAbitudine tipo, const std::string &descrizioneMinimo,
+                                        const AspettoAbitudine &aspetto)
 {
     Abitudine abitudine;
     abitudine.tipo = tipo;
     if (std::string errore = compila(abitudine, nome, descrizioneMinimo); !errore.empty())
         return errore;
+    abitudine.aspetto = aspetto;
     abitudine.ordine = ultimoOrdine() + 1;
     abitudine.creataIl = m_orologio.oggi();
     m_archivio.abitudini().inserisci(abitudine);
     return {};
 }
 
-std::string ServizioAbitudini::modifica(Id id, const std::string &nome, const std::string &descrizioneMinimo)
+std::string ServizioAbitudini::modifica(Id id, const std::string &nome, const std::string &descrizioneMinimo,
+                                        const AspettoAbitudine &aspetto)
 {
     std::optional<Abitudine> abitudine = m_archivio.abitudini().perId(id);
     if (!abitudine)
         return "Questa abitudine non c'è più.";
     if (std::string errore = compila(*abitudine, nome, descrizioneMinimo); !errore.empty())
         return errore;
+    abitudine->aspetto = aspetto;
     m_archivio.abitudini().aggiorna(*abitudine);
     return {};
 }

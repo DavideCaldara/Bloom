@@ -127,14 +127,21 @@ ColumnLayout {
         spacing: 8
 
         Icona {
-            visible: editor.paginaDiario.salvata
+            visible: editor.paginaDiario.errore.length === 0
+            opacity: esito.opacity
             nome: "spunta"
             colore: Stile.accento
         }
         Label {
+            id: esito
+
+            readonly property bool mostrato: editor.paginaDiario.errore.length > 0 || editor.paginaDiario.salvata
+
             Layout.fillWidth: true
-            text: editor.paginaDiario.errore.length > 0 ? editor.paginaDiario.errore
-                : editor.paginaDiario.salvata ? qsTr("Salvata") : ""
+            text: editor.paginaDiario.errore.length > 0 ? editor.paginaDiario.errore : qsTr("Salvata")
+            opacity: mostrato ? 1 : 0
+            Accessible.ignored: !mostrato
+            Behavior on opacity { NumberAnimation { duration: 180 } }
             textFormat: Text.PlainText
             color: editor.paginaDiario.errore.length > 0 ? Stile.testo : Stile.testoSecondario
             wrapMode: Text.Wrap

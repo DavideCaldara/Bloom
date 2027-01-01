@@ -6,6 +6,7 @@ Item {
     id: cerchio
 
     required property int stato
+    property color tinta: Stile.accento
     property bool pronto: false
 
     implicitWidth: 30
@@ -35,14 +36,14 @@ Item {
             width: cerchio.width
             height: cerchio.height
             radius: width / 2
-            color: Stile.accento
+            color: cerchio.tinta
         }
     }
 
     Rectangle {
         anchors.fill: parent
         radius: width / 2
-        color: Stile.accento
+        color: cerchio.tinta
         scale: cerchio.stato === ModelloAbitudini.Fatto ? 1 : 0
         Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutQuad } }
 
@@ -59,6 +60,6 @@ Item {
         radius: width / 2
         color: "transparent"
         border.width: 2
-        border.color: Stile.accento
+        border.color: cerchio.tinta
     }
 }

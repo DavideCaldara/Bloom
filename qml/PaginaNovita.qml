@@ -12,6 +12,15 @@ Page {
 
     readonly property var versioni: [
         {
+            versione: "0.3.0",
+            titolo: qsTr("Più a modo tuo"),
+            novita: [
+                { titolo: qsTr("Colori e icone"), testo: qsTr("Dai un colore e un'icona alle tue abitudini, se ti va.") },
+                { titolo: qsTr("Scegli il tema"), testo: qsTr("Automatico, chiaro o scuro: lo trovi nelle impostazioni.") },
+                { titolo: qsTr("Passaggi più morbidi"), testo: qsTr("Schede, mesi e abitudini ora scorrono e sfumano.") }
+            ]
+        },
+        {
             versione: "0.2.0",
             titolo: qsTr("Più riposante la sera"),
             novita: [

@@ -213,6 +213,25 @@ EsitoProvaBackup provaBackup()
     r.controlla("Solo un'abitudine", descrivi(backup.controlla(vuoto.toStdString())), "con dati, nessun giorno");
     backup.annulla();
 
+    r.sezione("Schema precedente");
+    const QString vecchio = copie.filePath(QStringLiteral("vecchio.db"));
+    scrivi(vecchio, leggi(copia));
+    esegui(vecchio, QStringLiteral("ALTER TABLE abitudini DROP COLUMN colore"));
+    esegui(vecchio, QStringLiteral("ALTER TABLE abitudini DROP COLUMN icona"));
+    esegui(vecchio, QStringLiteral("PRAGMA user_version = 1"));
+    r.controlla("Senza colore e icona", controlla(vecchio), "riuscito");
+    backup.annulla();
+    r.controlla("Aggiornato conserva tutto", contenuto(vecchio), datiUno);
+    {
+        const auto archivio = ArchivioSqlite::apri(vecchio);
+        Abitudine abitudine = archivio->abitudini().tutte().front();
+        r.controlla("Aspetto dopo l'aggiornamento", "[" + abitudine.aspetto.colore + abitudine.aspetto.icona + "]", "[]");
+        abitudine.aspetto = {"lilla", "cuore"};
+        archivio->abitudini().aggiorna(abitudine);
+        const AspettoAbitudine letto = archivio->abitudini().tutte().front().aspetto;
+        r.controlla("Aspetto scelto e riletto", letto.colore + ", " + letto.icona, "lilla, cuore");
+    }
+
     r.sezione("File rifiutati");
     // Ogni prova parte da una copia buona e la rovina.
     const auto conComando = [&](const QString &comando) {

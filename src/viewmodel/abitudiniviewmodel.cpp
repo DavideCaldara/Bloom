@@ -14,9 +14,7 @@ std::vector<ModelloAbitudini::Riga> righe(const std::vector<Abitudine> &abitudin
 {
     std::vector<ModelloAbitudini::Riga> risultato;
     for (const Abitudine &abitudine : abitudini) {
-        ModelloAbitudini::Riga riga;
-        riga.id = abitudine.id;
-        riga.nome = QString::fromStdString(abitudine.nome);
+        ModelloAbitudini::Riga riga = ModelloAbitudini::rigaBase(abitudine);
         riga.daEvitare = abitudine.tipo == TipoAbitudine::DaEvitare;
         riga.descrizioneMinimo = QString::fromStdString(abitudine.descrizioneMinimo.value_or(std::string()));
         if (riga.daEvitare)
@@ -38,19 +36,23 @@ AbitudiniViewModel::AbitudiniViewModel(ServizioAbitudini &servizio, QObject *par
 }
 
 // simplified() toglie anche gli a capo incollati e gli spazi non ASCII ai lati.
-bool AbitudiniViewModel::aggiungi(const QString &nome, bool daEvitare, const QString &descrizioneMinimo)
+bool AbitudiniViewModel::aggiungi(const QString &nome, bool daEvitare, const QString &descrizioneMinimo,
+                                  const QString &colore, const QString &icona)
 {
     return esegui([&] {
         return m_servizio.aggiungi(nome.simplified().toStdString(),
                                    daEvitare ? TipoAbitudine::DaEvitare : TipoAbitudine::DaFare,
-                                   descrizioneMinimo.simplified().toStdString());
+                                   descrizioneMinimo.simplified().toStdString(),
+                                   {colore.toStdString(), icona.toStdString()});
     });
 }
 
-bool AbitudiniViewModel::modifica(qint64 id, const QString &nome, const QString &descrizioneMinimo)
+bool AbitudiniViewModel::modifica(qint64 id, const QString &nome, const QString &descrizioneMinimo,
+                                  const QString &colore, const QString &icona)
 {
     return esegui([&] {
-        return m_servizio.modifica(id, nome.simplified().toStdString(), descrizioneMinimo.simplified().toStdString());
+        return m_servizio.modifica(id, nome.simplified().toStdString(), descrizioneMinimo.simplified().toStdString(),
+                                   {colore.toStdString(), icona.toStdString()});
     });
 }
 

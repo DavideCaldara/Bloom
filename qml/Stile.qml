@@ -43,6 +43,20 @@ QtObject {
     readonly property int margine: 20
     readonly property int altezzaTocco: 44
 
+    // Nomi salvati con le abitudini: si possono aggiungere, non cambiare. Senza scelta vale l'accento.
+    readonly property list<string> coloriAbitudine: ["", "azzurro", "lilla", "malva", "pesca", "miele"]
+
+    function coloreAbitudine(nome: string): color {
+        switch (nome) {
+        case "azzurro": return scuro ? "#8CC4F0" : "#2F6F9F"
+        case "lilla": return scuro ? "#C3A6EE" : "#7458A8"
+        case "malva": return scuro ? "#E6A3CE" : "#96487F"
+        case "pesca": return scuro ? "#F2B48E" : "#A65A2A"
+        case "miele": return scuro ? "#E3C66A" : "#826400"
+        default: return accento
+        }
+    }
+
     function coloreUmore(umore: int): color {
         return umori[umore]
     }

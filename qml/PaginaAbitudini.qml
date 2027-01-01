@@ -33,15 +33,29 @@ Page {
         clip: true
         ScrollBar.vertical: ScrollBar { }
 
-        ColumnLayout {
+        // Quando una riga si sposta, arriva o va via, tutto il resto scorre al suo posto.
+        Column {
             id: colonna
+
+            readonly property bool aperta: pagina.StackView.status === StackView.Active
+
             x: Stile.margine
             y: Stile.margine
             width: parent.width - 2 * Stile.margine
             spacing: 10
+            move: Transition {
+                enabled: colonna.aperta
+                NumberAnimation { property: "y"; duration: 220; easing.type: Easing.OutCubic }
+                // Se la riga stava ancora comparendo, finisce di comparire.
+                NumberAnimation { property: "opacity"; to: 1; duration: 220 }
+            }
+            add: Transition {
+                enabled: colonna.aperta
+                NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 220 }
+            }
 
             Label {
-                Layout.fillWidth: true
+                width: parent.width
                 visible: elencoInUso.count > 0
                 text: qsTr("Tocca un'abitudine per modificarla o archiviarla.")
                 color: Stile.testoSecondario
@@ -52,7 +66,7 @@ Page {
                 id: elencoInUso
                 model: pagina.abitudini.inUso
 
-                delegate: AbstractButton {
+                delegate: Premibile {
                     id: riga
 
                     required property int index
@@ -61,14 +75,16 @@ Page {
                     required property string dettaglio
                     required property bool daEvitare
                     required property string descrizioneMinimo
+                    required property string colore
+                    required property string icona
 
-                    Layout.fillWidth: true
+                    width: colonna.width
                     padding: 8
                     leftPadding: 20
                     text: nome
                     Accessible.name: nome
                     Accessible.description: dettaglio
-                    onClicked: dialogo.apriModifica(abitudineId, nome, daEvitare, descrizioneMinimo)
+                    onClicked: dialogo.apriModifica(abitudineId, nome, daEvitare, descrizioneMinimo, colore, icona)
 
                     background: Rectangle {
                         radius: Stile.raggioRiga
@@ -76,6 +92,12 @@ Page {
                     }
                     contentItem: RowLayout {
                         spacing: 0
+
+                        SegnoAbitudine {
+                            Layout.rightMargin: 12
+                            colore: riga.colore
+                            icona: riga.icona
+                        }
 
                         ColumnLayout {
                             Layout.fillWidth: true
@@ -115,14 +137,20 @@ Page {
                 }
             }
 
-            PulsantePieno {
-                Layout.topMargin: 6
-                text: qsTr("Aggiungi un'abitudine")
-                onClicked: dialogo.apriNuova()
+            Item {
+                width: aggiungi.implicitWidth
+                height: aggiungi.implicitHeight + 6
+
+                PulsantePieno {
+                    id: aggiungi
+                    anchors.bottom: parent.bottom
+                    text: qsTr("Aggiungi un'abitudine")
+                    onClicked: dialogo.apriNuova()
+                }
             }
 
             Label {
-                Layout.fillWidth: true
+                width: parent.width
                 visible: text.length > 0 && !dialogo.visible
                 text: pagina.abitudini.errore
                 textFormat: Text.PlainText
@@ -131,8 +159,8 @@ Page {
             }
 
             Label {
-                Layout.fillWidth: true
-                Layout.topMargin: 20
+                width: parent.width
+                topPadding: 20
                 visible: elencoArchiviate.count > 0
                 text: qsTr("In archivio")
                 color: Stile.testo
@@ -150,12 +178,20 @@ Page {
 
                     required property int abitudineId
                     required property string nome
+                    required property string colore
+                    required property string icona
 
-                    Layout.fillWidth: true
+                    width: colonna.width
                     padding: 8
                     leftPadding: 20
 
                     contentItem: RowLayout {
+                        spacing: 12
+
+                        SegnoAbitudine {
+                            colore: archiviata.colore
+                            icona: archiviata.icona
+                        }
                         Label {
                             Layout.fillWidth: true
                             text: archiviata.nome

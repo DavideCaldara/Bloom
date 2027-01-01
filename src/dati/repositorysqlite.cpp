@@ -22,7 +22,15 @@ Abitudine leggiAbitudine(const QSqlQuery &q)
     abitudine.ordine = q.value(4).toInt();
     abitudine.creataIl = sql::data(q.value(5));
     abitudine.archiviataIl = sql::dataOpzionale(q.value(6));
+    abitudine.aspetto.colore = sql::testoOpzionale(q.value(7)).value_or(std::string());
+    abitudine.aspetto.icona = sql::testoOpzionale(q.value(8)).value_or(std::string());
     return abitudine;
+}
+
+// Una scelta mancante è un valore nullo.
+QVariant facoltativo(const std::string &nome)
+{
+    return nome.empty() ? QVariant() : QVariant(sql::testo(nome));
 }
 
 void legaCampi(QSqlQuery &q, const Abitudine &abitudine)
@@ -33,6 +41,8 @@ void legaCampi(QSqlQuery &q, const Abitudine &abitudine)
     q.addBindValue(abitudine.ordine);
     q.addBindValue(sql::testo(abitudine.creataIl.iso()));
     q.addBindValue(sql::valore(abitudine.archiviataIl));
+    q.addBindValue(facoltativo(abitudine.aspetto.colore));
+    q.addBindValue(facoltativo(abitudine.aspetto.icona));
 }
 
 StatoSegno leggiStato(const QVariant &valore)
@@ -71,7 +81,7 @@ std::optional<Data> dataPiuVecchia(const QSqlDatabase &db, const QString &testo)
 std::vector<Abitudine> RepositorioAbitudiniSqlite::tutte()
 {
     QSqlQuery q = sql::prepara(m_db, QStringLiteral(
-        "SELECT id, nome, tipo, descrizione_minimo, ordine, creata_il, archiviata_il"
+        "SELECT id, nome, tipo, descrizione_minimo, ordine, creata_il, archiviata_il, colore, icona"
         " FROM abitudini ORDER BY ordine, id"));
     sql::esegui(q);
     std::vector<Abitudine> abitudini;
@@ -83,7 +93,7 @@ std::vector<Abitudine> RepositorioAbitudiniSqlite::tutte()
 std::optional<Abitudine> RepositorioAbitudiniSqlite::perId(Id id)
 {
     QSqlQuery q = sql::prepara(m_db, QStringLiteral(
-        "SELECT id, nome, tipo, descrizione_minimo, ordine, creata_il, archiviata_il"
+        "SELECT id, nome, tipo, descrizione_minimo, ordine, creata_il, archiviata_il, colore, icona"
         " FROM abitudini WHERE id = ?"));
     q.addBindValue(static_cast<qint64>(id));
     sql::esegui(q);
@@ -95,8 +105,8 @@ std::optional<Abitudine> RepositorioAbitudiniSqlite::perId(Id id)
 void RepositorioAbitudiniSqlite::inserisci(Abitudine &abitudine)
 {
     QSqlQuery q = sql::prepara(m_db, QStringLiteral(
-        "INSERT INTO abitudini(nome, tipo, descrizione_minimo, ordine, creata_il, archiviata_il)"
-        " VALUES(?, ?, ?, ?, ?, ?)"));
+        "INSERT INTO abitudini(nome, tipo, descrizione_minimo, ordine, creata_il, archiviata_il, colore, icona)"
+        " VALUES(?, ?, ?, ?, ?, ?, ?, ?)"));
     legaCampi(q, abitudine);
     sql::esegui(q);
     abitudine.id = q.lastInsertId().toLongLong();
@@ -106,7 +116,7 @@ void RepositorioAbitudiniSqlite::aggiorna(const Abitudine &abitudine)
 {
     QSqlQuery q = sql::prepara(m_db, QStringLiteral(
         "UPDATE abitudini SET nome = ?, tipo = ?, descrizione_minimo = ?, ordine = ?, creata_il = ?,"
-        " archiviata_il = ? WHERE id = ?"));
+        " archiviata_il = ?, colore = ?, icona = ? WHERE id = ?"));
     legaCampi(q, abitudine);
     q.addBindValue(static_cast<qint64>(abitudine.id));
     sql::esegui(q);

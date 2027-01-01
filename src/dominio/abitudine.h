@@ -16,6 +16,13 @@ enum class TipoAbitudine { DaFare, DaEvitare };
 // Stato di un segno. Un giorno non segnato non ha alcun segno.
 enum class StatoSegno { Fatto, Minimo };
 
+// Facoltativo: nomi del catalogo dell'interfaccia, vuoti se non si è scelto.
+struct AspettoAbitudine
+{
+    std::string colore;
+    std::string icona;
+};
+
 struct Abitudine
 {
     Id id = 0;
@@ -26,6 +33,7 @@ struct Abitudine
     int ordine = 0;
     Data creataIl;
     std::optional<Data> archiviataIl;
+    AspettoAbitudine aspetto;
 
     bool archiviata() const { return archiviataIl.has_value(); }
     // Attiva dal giorno di creazione fino al giorno prima dell'archiviazione.

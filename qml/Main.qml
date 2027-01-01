@@ -16,8 +16,10 @@ ApplicationWindow {
     required property AndamentoViewModel andamento
     required property BloomViewModel bloom
     required property BackupViewModel backup
+    required property PreferenzeViewModel preferenze
 
     property int sezione: 0
+    property int sezionePrecedente: 0
     property bool chiusuraRifiutata: false
 
     // La pagina di diario resta aperta finché il suo testo non è salvato.
@@ -26,7 +28,11 @@ ApplicationWindow {
             pila.pop()
     }
 
-    onSezioneChanged: diario.aggiornaGiorno()
+    onSezioneChanged: {
+        diario.aggiornaGiorno()
+        entrataSezione.parti(sezione > sezionePrecedente ? 1 : -1)
+        sezionePrecedente = sezione
+    }
 
     // Se il diario non si salva, la prima volta la finestra resta aperta e lo mostra.
     onClosing: chiusura => {
@@ -67,32 +73,43 @@ ApplicationWindow {
         id: pila
         anchors.fill: parent
 
-        initialItem: StackLayout {
-            currentIndex: finestra.sezione
+        // Le schede stanno in un contenitore: la pila anima lui, EntrataLaterale il loro contenuto.
+        initialItem: Item {
+            StackLayout {
+                id: sezioni
+                anchors.fill: parent
+                currentIndex: finestra.sezione
+                transform: Translate { id: spostamentoSezione }
 
-            PaginaOggi {
-                oggi: finestra.oggi
-                abitudini: finestra.abitudini
-                paginaDiario: finestra.diario.oggi
-                bloom: finestra.bloom
-                onGestioneRichiesta: pila.push(gestioneAbitudini)
-                onDiarioRichiesto: finestra.sezione = 1
-                onImpostazioniRichieste: {
-                    finestra.backup.togliMessaggio()
-                    pila.push(impostazioni)
+                PaginaOggi {
+                    oggi: finestra.oggi
+                    abitudini: finestra.abitudini
+                    paginaDiario: finestra.diario.oggi
+                    bloom: finestra.bloom
+                    onGestioneRichiesta: pila.push(gestioneAbitudini)
+                    onDiarioRichiesto: finestra.sezione = 1
+                    onImpostazioniRichieste: {
+                        finestra.backup.togliMessaggio()
+                        pila.push(impostazioni)
+                    }
+                }
+                PaginaDiario {
+                    diario: finestra.diario
+                    onPassateRichieste: {
+                        finestra.diario.aggiornaGiorno()
+                        pila.push(paginePassate)
+                    }
+                }
+                PaginaAndamento {
+                    andamento: finestra.andamento
+                    bloom: finestra.bloom
+                    onCalendarioRichiesto: pila.push(calendarioAbitudine)
                 }
             }
-            PaginaDiario {
-                diario: finestra.diario
-                onPassateRichieste: {
-                    finestra.diario.aggiornaGiorno()
-                    pila.push(paginePassate)
-                }
-            }
-            PaginaAndamento {
-                andamento: finestra.andamento
-                bloom: finestra.bloom
-                onCalendarioRichiesto: pila.push(calendarioAbitudine)
+            EntrataLaterale {
+                id: entrataSezione
+                contenuto: sezioni
+                spostamento: spostamentoSezione
             }
         }
     }
@@ -139,6 +156,7 @@ ApplicationWindow {
 
         PaginaImpostazioni {
             backup: finestra.backup
+            preferenze: finestra.preferenze
             onIndietro: finestra.chiudiPagina()
             onNovitaRichiesta: pila.push(novita)
         }

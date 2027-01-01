@@ -29,6 +29,7 @@ Navigazione in basso con tre voci: Oggi, Diario, Andamento. Le impostazioni si a
 - Senza abitudini, un invito calmo ad aggiungere la prima.
 - Invito ad aprire la pagina di diario del giorno: porta alla sezione Diario. Se la pagina è già scritta, invita a rileggerla.
 - Gestione delle abitudini: aggiungere, rinominare, riordinare, archiviare e ripristinare. Dopo la creazione si modificano nome e descrizione del minimo, non il tipo, che cambierebbe il senso dello storico. I nomi doppi sono ammessi. Un'abitudine nuova o ripristinata va in fondo all'elenco.
+- Ogni abitudine può avere un colore e un'icona, facoltativi, scelti quando si crea o si modifica. Il colore tinge il cerchio e l'icona; si vedono in Oggi, nella gestione, nell'elenco di Andamento e nella finestra di un giorno. Mosaico e calendario restano verdi.
 - Quando Bloom passa a un nuovo stadio, il disegno nuovo sfuma sul vecchio con una lieve crescita, in circa un secondo. Non ci sono altre animazioni di Bloom, nemmeno al tocco.
 - Il passaggio si vede in Oggi, una volta sola: se avviene altrove, al ritorno in Oggi. Se si saltano più stadi si vede solo il passaggio all'ultimo. Se l'app si chiude prima, alla riapertura Bloom è già cresciuta, senza animazione.
 - La frase della crescita sostituisce quella del giorno finché non si esce da Oggi o non si tocca un'abitudine.
@@ -92,7 +93,8 @@ Navigazione in basso con tre voci: Oggi, Diario, Andamento. Le impostazioni si a
 | Mese senza segni | Qui vedrai i giorni segnati. |
 
 ### Impostazioni
-- L'icona a ingranaggio in Oggi, in alto a destra, apre una pagina sola: esporta backup, ripristina backup, novità e, in fondo, la versione.
+- L'icona a ingranaggio in Oggi, in alto a destra, apre una pagina sola: tema, esporta backup, ripristina backup, novità e, in fondo, la versione.
+- **Tema:** Automatico, che segue il telefono ed è la scelta iniziale, Chiaro o Scuro. Si ricorda sul telefono, in un file accanto al database: non entra nel backup.
 - **Esporta backup:** dopo l'avviso si sceglie dove salvare il file con il selettore di sistema, senza permessi. Il nome proposto è `bloom-AAAA-MM-GG.db`, con la giornata dell'app.
 - **Ripristina backup:** si sceglie un file qualsiasi; se è un backup valido, la conferma dice l'ultimo giorno con un segno o una pagina di diario, senza mostrarne il testo. Dopo la conferma si può solo chiudere l'app: i dati si sostituiscono alla riapertura, che ne dice l'esito.
 - Prima di esportare o ripristinare si salva il diario. Se non riesce, ci si ferma e lo si dice.
@@ -100,6 +102,7 @@ Navigazione in basso con tre voci: Oggi, Diario, Andamento. Le impostazioni si a
 
 | Dove | Testo |
 | --- | --- |
+| Tema | In automatico segue quello del telefono. |
 | Esporta backup | Salva una copia dei tuoi dati in un file. |
 | Ripristina backup | Riprendi i dati da un file salvato. |
 | Novità | Cosa c'è in questa versione. |
@@ -144,10 +147,12 @@ SQLite nella cartella privata dell'app. Date come testo `AAAA-MM-GG`, locali e s
 
 | Tabella | Colonne principali | Vincoli |
 | --- | --- | --- |
-| `abitudini` | `id`, `nome`, `tipo` (`da_fare`, `da_evitare`), `descrizione_minimo`, `ordine`, `creata_il`, `archiviata_il` | `nome` non vuoto |
+| `abitudini` | `id`, `nome`, `tipo` (`da_fare`, `da_evitare`), `descrizione_minimo`, `ordine`, `creata_il`, `archiviata_il`, `colore`, `icona` | `nome` non vuoto |
 | `segni` | `abitudine_id`, `data`, `stato` (`fatto`, `minimo`) | Chiave `abitudine_id` + `data` |
 | `pagine_diario` | `data`, `umore` (`pesante`, `cosi_cosi`, `serena` per Sereno, o nullo), `testo`, `aggiornata_il` | Chiave `data` |
 | `stato_bloom` | `passi_massimi` | Una sola riga. Creata dalla prima migrazione, usata dalla tappa 5. Chi usava già l'app parte dai passi ricavati dallo storico |
+
+`colore` e `icona` sono nomi del catalogo dell'app (sezione 7), nulli se non scelti: aggiunti dalla migrazione 2, che non tocca i dati esistenti. Un nome sconosciuto vale come nessuna scelta.
 
 Un giorno non segnato non ha righe in `segni`. Punteggio, costanza e colori si calcolano, non si memorizzano.
 
@@ -173,7 +178,7 @@ QML → ViewModel → Servizi → Dominio → Repository (interfacce) → SQLite
 
 ## 7. Design
 
-Atmosfera calma: un solo accento verde, riquadri grandi e arrotondati, una piccola animazione quando si segna un'abitudine.
+Atmosfera calma: un solo accento verde, riquadri grandi e arrotondati, animazioni brevi e discrete. Gli altri colori servono solo a distinguere le abitudini di chi li sceglie.
 
 | Uso | Tema chiaro | Tema scuro |
 | --- | --- | --- |
@@ -193,7 +198,20 @@ Atmosfera calma: un solo accento verde, riquadri grandi e arrotondati, una picco
 | Viso di Bloom | `#22403A` | uguale |
 | Petali e centro dei fiori di Bloom | `#F2C3AE`, `#F3DC9A` | uguali |
 
-Il tema segue sempre quello del telefono, anche se cambia con l'app aperta: non c'è una voce nelle impostazioni. I colori scuri vengono da AppBilancio, senza il rosso. Nel tema scuro «Tanta cura» è il colore più luminoso. I testi hanno un contrasto di almeno 4,5:1, esclusi i giorni che non si toccano.
+Il tema cambia subito, anche con l'app aperta. La schermata di avvio segue sempre il telefono, anche se nell'app si sceglie un altro tema. I colori scuri vengono da AppBilancio, senza il rosso. Nel tema scuro «Tanta cura» è il colore più luminoso. I testi hanno un contrasto di almeno 4,5:1, esclusi i giorni che non si toccano.
+
+| Colore di un'abitudine | Tema chiaro | Tema scuro |
+| --- | --- | --- |
+| Verde, senza scelta | `#35705A` | `#5FD4B0` |
+| Azzurro | `#2F6F9F` | `#8CC4F0` |
+| Lilla | `#7458A8` | `#C3A6EE` |
+| Malva | `#96487F` | `#E6A3CE` |
+| Pesca | `#A65A2A` | `#F2B48E` |
+| Miele | `#826400` | `#E3C66A` |
+
+Icone delle abitudini: foglia, goccia, mela, tazza, movimento, cuore, luna, sole, libro, matita, musica, telefono, casa.
+
+Animazioni, tra 100 e 280 millisecondi salvo la crescita di Bloom: il segno di un'abitudine, il passaggio tra schede e tra mesi con un breve scorrimento, il colore di un giorno appena segnato, la scelta dell'umore, la frase di Bloom, la scritta «Salvata», le righe in gestione che scorrono al loro posto, righe e pulsanti che cedono appena sotto il dito.
 
 Font Nunito, incluso nell'app. Titoli 28 px, testo 15–17 px, aree da toccare alte almeno 44 px.
 
@@ -212,7 +230,7 @@ Disegno di riferimento della piantina: [bloom.svg](bloom.svg), che è lo stadio 
 | 4 | Andamento e calendario per abitudine | I conteggi coincidono con un mese di dati inventati |
 | 5 | Stadi e animazione di Bloom | Simulando 60 giorni di cura compaiono tutti gli stadi |
 | 6 | Backup, ripristino e pagina Novità | Un backup si riapre dopo la reinstallazione |
-| 7 | Rifiniture, tema scuro, versione 0.2.0 | L'app è pronta per due settimane di uso vero |
+| 7 | Rifiniture, tema scuro, animazioni, colore e icona delle abitudini, versione 0.3.0 | L'app è pronta per due settimane di uso vero |
 
 ## 9. Prove e release
 

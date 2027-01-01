@@ -12,6 +12,8 @@ AbstractButton {
     required property int aspetto
     required property bool modificabile
     required property string descrizione
+    // Se vero, il colore nuovo sfuma sul vecchio.
+    property bool sfumata: true
 
     readonly property bool intenso: aspetto === ModelloGiorni.Intenso || aspetto === ModelloGiorni.Fatto
     readonly property bool senzaCasella: aspetto === ModelloGiorni.FuoriStorico
@@ -26,7 +28,11 @@ AbstractButton {
         }
     }
     // Il minimo riempie solo la metà sinistra.
-    readonly property color tintaSinistra: aspetto === ModelloGiorni.Minimo ? Stile.mosaicoMedio : tinta
+    property color tintaSinistra: aspetto === ModelloGiorni.Minimo ? Stile.mosaicoMedio : tinta
+    property color tintaDestra: tinta
+
+    Behavior on tintaSinistra { enabled: casella.sfumata; ColorAnimation { duration: 200 } }
+    Behavior on tintaDestra { enabled: casella.sfumata; ColorAnimation { duration: 200 } }
 
     enabled: modificabile
     text: numero
@@ -45,8 +51,8 @@ AbstractButton {
                 orientation: Gradient.Horizontal
                 GradientStop { position: 0; color: casella.tintaSinistra }
                 GradientStop { position: 0.499; color: casella.tintaSinistra }
-                GradientStop { position: 0.501; color: casella.tinta }
-                GradientStop { position: 1; color: casella.tinta }
+                GradientStop { position: 0.501; color: casella.tintaDestra }
+                GradientStop { position: 1; color: casella.tintaDestra }
             }
         }
     }
@@ -55,6 +61,7 @@ AbstractButton {
         color: casella.intenso ? Stile.testoSuIntenso
                                : casella.futuro || casella.senzaCasella ? Stile.testoSecondario : Stile.testo
         opacity: casella.futuro ? 0.5 : casella.senzaCasella ? 0.7 : 1
+        Behavior on color { enabled: casella.sfumata; ColorAnimation { duration: 200 } }
         font.pixelSize: Stile.testoNormale
         font.weight: Font.DemiBold
         horizontalAlignment: Text.AlignHCenter

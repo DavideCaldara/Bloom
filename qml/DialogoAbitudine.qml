@@ -13,20 +13,22 @@ DialogoBase {
     readonly property bool nuova: abitudineId === 0
 
     function apriNuova(): void {
-        prepara(0, "", false, "")
+        prepara(0, "", false, "", "", "")
     }
 
-    function apriModifica(id: int, nome: string, evitare: bool, minimo: string): void {
-        prepara(id, nome, evitare, minimo)
+    function apriModifica(id: int, nome: string, evitare: bool, minimo: string, colore: string, icona: string): void {
+        prepara(id, nome, evitare, minimo, colore, icona)
     }
 
-    function prepara(id: int, nome: string, evitare: bool, minimo: string): void {
+    function prepara(id: int, nome: string, evitare: bool, minimo: string, colore: string, icona: string): void {
         abitudini.azzeraErrore()
         abitudineId = id
         campoNome.text = nome
         campoMinimo.text = minimo
         sceltaDaFare.checked = !evitare
         sceltaDaEvitare.checked = evitare
+        aspetto.colore = colore
+        aspetto.icona = icona
         open()
     }
 
@@ -34,8 +36,8 @@ DialogoBase {
         // Con la tastiera a schermo l'ultima parola può essere ancora in composizione.
         InputMethod.commit()
         const riuscito = nuova
-            ? abitudini.aggiungi(campoNome.text, sceltaDaEvitare.checked, campoMinimo.text)
-            : abitudini.modifica(abitudineId, campoNome.text, campoMinimo.text)
+            ? abitudini.aggiungi(campoNome.text, sceltaDaEvitare.checked, campoMinimo.text, aspetto.colore, aspetto.icona)
+            : abitudini.modifica(abitudineId, campoNome.text, campoMinimo.text, aspetto.colore, aspetto.icona)
         if (riuscito)
             close()
     }
@@ -44,6 +46,10 @@ DialogoBase {
     onOpened: {
         if (nuova)
             campoNome.forceActiveFocus()
+    }
+
+    DialogoAspetto {
+        id: aspetto
     }
 
     contentItem: ColumnLayout {
@@ -86,6 +92,44 @@ DialogoBase {
             text: qsTr("La versione più piccola che per te conta comunque, nei giorni pieni.")
             color: Stile.testoSecondario
             wrapMode: Text.Wrap
+        }
+
+        Premibile {
+            id: vociAspetto
+            Layout.fillWidth: true
+            Layout.minimumHeight: Stile.altezzaTocco
+            leftPadding: 16
+            rightPadding: 12
+            text: qsTr("Colore e icona")
+            Accessible.name: text
+            onClicked: {
+                // La tastiera coprirebbe le icone.
+                InputMethod.commit()
+                InputMethod.hide()
+                aspetto.open()
+            }
+
+            background: Rectangle {
+                radius: 14
+                color: vociAspetto.down || vociAspetto.visualFocus ? Stile.voceAttiva : Stile.sfondo
+            }
+            contentItem: RowLayout {
+                spacing: 12
+
+                SegnoAbitudine {
+                    colore: aspetto.colore
+                    icona: aspetto.icona
+                }
+                Label {
+                    Layout.fillWidth: true
+                    text: vociAspetto.text
+                    color: Stile.testo
+                }
+                Icona {
+                    nome: "avanti"
+                    colore: Stile.accento
+                }
+            }
         }
 
         Label {

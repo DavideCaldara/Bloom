@@ -1,11 +1,11 @@
 cmake_minimum_required(VERSION 3.25)
 
 project(Bloom
-    VERSION 0.2.0
+    VERSION 0.3.0
     DESCRIPTION "App personale per abitudini quotidiane e diario"
     LANGUAGES CXX)
 
-# Codice versione di Android ricavato dalla versione: 0.2.0 -> 200, 1.2.3 -> 10203.
+# Codice versione di Android ricavato dalla versione: 0.3.0 -> 300, 1.2.3 -> 10203.
 # Cresce da solo a ogni rilascio, purché MINOR e PATCH restino sotto 100.
 math(EXPR BLOOM_CODICE_VERSIONE
     "${PROJECT_VERSION_MAJOR} * 10000 + ${PROJECT_VERSION_MINOR} * 100 + ${PROJECT_VERSION_PATCH}")
@@ -114,6 +114,8 @@ qt_add_executable(bloom
     src/viewmodel/oggiviewmodel.h
     src/viewmodel/paginadiarioviewmodel.cpp
     src/viewmodel/paginadiarioviewmodel.h
+    src/viewmodel/preferenzeviewmodel.cpp
+    src/viewmodel/preferenzeviewmodel.h
 )
 
 # src/viewmodel serve al registro dei tipi QML generato, che include gli header per nome semplice.
@@ -130,11 +132,13 @@ qt_add_qml_module(bloom
         qml/CasellaGiorno.qml
         qml/Cerchio.qml
         qml/DialogoAbitudine.qml
+        qml/DialogoAspetto.qml
         qml/DialogoBase.qml
         qml/DialogoGiorno.qml
         qml/DialogoStato.qml
         qml/DisegnoBloom.qml
         qml/EditorPagina.qml
+        qml/EntrataLaterale.qml
         qml/FinestraErrore.qml
         qml/Icona.qml
         qml/IntestazionePagina.qml
@@ -150,12 +154,15 @@ qt_add_qml_module(bloom
         qml/PaginaPassata.qml
         qml/PaginePassate.qml
         qml/Piantina.qml
+        qml/Premibile.qml
         qml/PulsanteIcona.qml
         qml/PulsantePieno.qml
         qml/RigaAbitudine.qml
         qml/Riquadro.qml
         qml/SceltaUmore.qml
+        qml/SegnoAbitudine.qml
         qml/Stile.qml
+        qml/TestoSfumato.qml
     # Font incluso nell'app, con la sua licenza.
     RESOURCES
         font/Nunito.ttf

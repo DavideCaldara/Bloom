@@ -11,6 +11,7 @@ Page {
     id: pagina
 
     required property BackupViewModel backup
+    required property PreferenzeViewModel preferenze
     signal indietro()
     signal novitaRichiesta()
 
@@ -22,7 +23,7 @@ Page {
         onIndietro: pagina.indietro()
     }
 
-    component Voce: AbstractButton {
+    component Voce: Premibile {
         id: voce
 
         required property string descrizione
@@ -63,6 +64,45 @@ Page {
                 nome: "avanti"
                 colore: Stile.accento
             }
+        }
+    }
+
+    component SceltaTema: Premibile {
+        id: scelta
+
+        required property int tema
+        readonly property bool attuale: pagina.preferenze.tema === tema
+
+        Layout.fillWidth: true
+        Layout.minimumHeight: Stile.altezzaTocco
+        leftPadding: 8
+        rightPadding: 8
+        Accessible.role: Accessible.RadioButton
+        Accessible.name: text
+        Accessible.checkable: true
+        Accessible.checked: attuale
+        onClicked: pagina.preferenze.tema = tema
+
+        background: Rectangle {
+            radius: height / 2
+            color: scelta.attuale ? Stile.voceAttiva : Stile.sfondo
+
+            Rectangle {
+                anchors.fill: parent
+                radius: parent.radius
+                color: "transparent"
+                border.width: 2
+                border.color: Stile.accento
+                opacity: scelta.attuale || scelta.visualFocus ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: 180 } }
+            }
+        }
+        contentItem: Label {
+            text: scelta.text
+            color: Stile.testo
+            font.weight: scelta.attuale ? Font.Bold : Font.Medium
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
         }
     }
 
@@ -172,6 +212,39 @@ Page {
             width: parent.width - 2 * Stile.margine
             spacing: 10
 
+            Riquadro {
+                Layout.fillWidth: true
+                padding: 16
+                leftPadding: 20
+                rightPadding: 20
+
+                contentItem: ColumnLayout {
+                    spacing: 2
+
+                    Label {
+                        Layout.fillWidth: true
+                        text: qsTr("Tema")
+                        color: Stile.testo
+                        font.pixelSize: Stile.testoGrande
+                        font.weight: Font.DemiBold
+                    }
+                    Label {
+                        Layout.fillWidth: true
+                        text: qsTr("In automatico segue quello del telefono.")
+                        color: Stile.testoSecondario
+                        wrapMode: Text.Wrap
+                    }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Layout.topMargin: 8
+                        spacing: 8
+
+                        SceltaTema { text: qsTr("Automatico"); tema: PreferenzeViewModel.ComeIlTelefono }
+                        SceltaTema { text: qsTr("Chiaro"); tema: PreferenzeViewModel.Chiaro }
+                        SceltaTema { text: qsTr("Scuro"); tema: PreferenzeViewModel.Scuro }
+                    }
+                }
+            }
             Voce {
                 text: qsTr("Esporta backup")
                 descrizione: qsTr("Salva una copia dei tuoi dati in un file.")

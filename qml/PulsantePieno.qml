@@ -8,6 +8,8 @@ Button {
     id: pulsante
 
     highlighted: true
+    scale: down ? 0.97 : 1
+    Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
     contentItem: Label {
         text: pulsante.text
         font: pulsante.font

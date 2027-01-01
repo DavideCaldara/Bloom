@@ -11,8 +11,8 @@
 
 namespace bloom {
 
-// Elenco di abitudini per le liste in QML. Quando cambia solo il contenuto le
-// righe restano le stesse, così le animazioni non si interrompono.
+// Elenco di abitudini per le liste in QML. Ogni riga segue la sua abitudine: si
+// toglie, si aggiunge o si sposta solo ciò che cambia, così le animazioni continuano.
 class ModelloAbitudini : public QAbstractListModel
 {
     Q_OBJECT
@@ -32,6 +32,9 @@ public:
         bool daEvitare = false;
         // Vuota se l'abitudine non ha il minimo.
         QString descrizioneMinimo;
+        // Nomi del catalogo in Stile.qml e Icona.qml, vuoti se non scelti.
+        QString colore;
+        QString icona;
 
         bool operator==(const Riga &) const = default;
     };
@@ -44,13 +47,16 @@ public:
 
     void imposta(std::vector<Riga> righe);
 
+    // Parte comune a tutti gli elenchi: id, nome, colore e icona.
+    static Riga rigaBase(const Abitudine &abitudine);
     // La riga di un'abitudine con il suo segno in un giorno.
     static Riga rigaDelGiorno(const AbitudineDelGiorno &abitudine);
     static Stato stato(std::optional<StatoSegno> segno);
     static std::optional<StatoSegno> segno(Stato stato);
 
 private:
-    enum Ruolo { RuoloId = Qt::UserRole + 1, RuoloNome, RuoloDettaglio, RuoloStato, RuoloDaEvitare, RuoloDescrizioneMinimo };
+    enum Ruolo { RuoloId = Qt::UserRole + 1, RuoloNome, RuoloDettaglio, RuoloStato, RuoloDaEvitare, RuoloDescrizioneMinimo,
+                 RuoloColore, RuoloIcona };
 
     std::vector<Riga> m_righe;
 };

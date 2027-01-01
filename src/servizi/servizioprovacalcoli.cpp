@@ -396,9 +396,9 @@ ServizioProvaCalcoli::Esito ServizioProvaCalcoli::esegui()
 
     r.sezione("Modifica");
     segni.imposta(uno, giorno3, StatoSegno::Minimo);
-    abitudini.modifica(uno, "Uno bis", "");
+    abitudini.modifica(uno, "Uno bis", "", {});
     r.controlla("Senza più minimo, il segno resta", riga(segni, giorno3), "Tre=-, Due=-, Uno bis=minimo");
-    r.controlla("Nomi doppi accettati", siNo(abitudini.modifica(due, "Tre", "").empty()), "sì");
+    r.controlla("Nomi doppi accettati", siNo(abitudini.modifica(due, "Tre", "", {}).empty()), "sì");
 
     r.sezione("Fine della giornata, alle 3");
     orologio.imposta(giorno3, 2);
