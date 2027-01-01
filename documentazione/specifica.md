@@ -12,6 +12,8 @@ L'app non deve far sentire in colpa: nessuna serie consecutiva da perdere, nient
 
 Compreso: abitudini personalizzabili, diario con umore, andamento mensile, calendario per abitudine, crescita di Bloom, backup e ripristino su file (P).
 
+L'app parte senza abitudini: le crea chi la usa, da zero. Nel codice non ci sono abitudini predefinite.
+
 Escluso per scelta: promemoria serale, blocco con PIN o impronta.
 
 Rimandato: ricordi del diario, correlazioni con l'umore, note sul perché un'abitudine da evitare è capitata, abitudini previste solo in certi giorni della settimana.
@@ -24,6 +26,7 @@ Navigazione in basso con tre voci: Oggi, Diario, Andamento. Le impostazioni si a
 - Saluto secondo l'ora, data, Bloom con una frase breve.
 - Una riga per ogni abitudine attiva, con cerchio vuoto, mezzo o pieno.
 - Un tocco alterna fatto e non segnato; una pressione lunga apre tutti gli stati disponibili (P).
+- Senza abitudini, un invito calmo ad aggiungere la prima (P).
 - Invito ad aprire la pagina di diario del giorno.
 - Gestione delle abitudini: aggiungere, rinominare, riordinare, archiviare e ripristinare.
 
@@ -54,7 +57,7 @@ Tutte le regole di questa sezione sono proposte (P).
 | Pagina di diario valida | Contiene testo non vuoto o un umore |
 | Giorno di cura | Almeno un segno, anche `minimo`, oppure una pagina valida |
 | Costanza | Giorni di cura negli ultimi 7, oggi compreso. Nella prima settimana il totale è il numero di giorni dal primo utilizzo |
-| Punteggio del giorno | Somma dei segni (`fatto` = 1, `minimo` = 0,5) divisa per le abitudini attive |
+| Punteggio del giorno | Somma dei segni (`fatto` = 1, `minimo` = 0,5) divisa per le abitudini attive; senza abitudini attive vale 0 |
 | Colore del mosaico | Neutro: nessuna cura. Chiaro: punteggio fino a 1/3, o solo diario. Medio: oltre 1/3 e fino a 2/3. Intenso: oltre 2/3 |
 | Passi di Bloom | Numero totale di giorni di cura, senza scendere mai sotto il massimo già raggiunto |
 | Stadi di Bloom | Nuovo stadio a 1, 3, 7, 14, 30 e 60 passi. Il fiore compare a 30 |
@@ -116,7 +119,7 @@ Disegno di riferimento della piantina: [bloom.svg](bloom.svg). Gli altri stadi s
 | --- | --- | --- |
 | 0 | Specifica e regole di lavoro | I documenti sono approvati |
 | 1 | Progetto CMake, tre sezioni vuote, tema, icona, firma e workflow | L'APK `v0.1.0-prova1` creato da GitHub si apre sul telefono |
-| 2 | Database, Oggi, gestione delle abitudini | I segni restano dopo il riavvio |
+| 2 | Database, Oggi, gestione delle abitudini | Da un'app vuota si crea un'abitudine, e i segni restano dopo il riavvio |
 | 3 | Diario e pagine passate | Il testo resta anche se Android chiude l'app |
 | 4 | Andamento e calendario per abitudine | I conteggi coincidono con un mese di dati inventati |
 | 5 | Stadi e animazione di Bloom | Simulando 60 giorni di cura compaiono tutti gli stadi |
