@@ -29,7 +29,6 @@ Navigazione in basso con tre voci: Oggi, Diario, Andamento. Le impostazioni si a
 - Senza abitudini, un invito calmo ad aggiungere la prima.
 - Invito ad aprire la pagina di diario del giorno: porta alla sezione Diario. Se la pagina è già scritta, invita a rileggerla.
 - Gestione delle abitudini: aggiungere, rinominare, riordinare, archiviare e ripristinare. Dopo la creazione si modificano nome e descrizione del minimo, non il tipo, che cambierebbe il senso dello storico. I nomi doppi sono ammessi. Un'abitudine nuova o ripristinata va in fondo all'elenco.
-- L'icona delle impostazioni compare dalla tappa 6.
 - Quando Bloom passa a un nuovo stadio, il disegno nuovo sfuma sul vecchio con una lieve crescita, in circa un secondo. Non ci sono altre animazioni di Bloom, nemmeno al tocco.
 - Il passaggio si vede in Oggi, una volta sola: se avviene altrove, al ritorno in Oggi. Se si saltano più stadi si vede solo il passaggio all'ultimo. Se l'app si chiude prima, alla riapertura Bloom è già cresciuta, senza animazione.
 - La frase della crescita sostituisce quella del giorno finché non si esce da Oggi o non si tocca un'abitudine.
@@ -93,7 +92,30 @@ Navigazione in basso con tre voci: Oggi, Diario, Andamento. Le impostazioni si a
 | Mese senza segni | Qui vedrai i giorni segnati. |
 
 ### Impostazioni
-- Esporta backup, ripristina backup, versione e novità.
+- L'icona a ingranaggio in Oggi, in alto a destra, apre una pagina sola: esporta backup, ripristina backup, novità e, in fondo, la versione.
+- **Esporta backup:** dopo l'avviso si sceglie dove salvare il file con il selettore di sistema, senza permessi. Il nome proposto è `bloom-AAAA-MM-GG.db`, con la giornata dell'app.
+- **Ripristina backup:** si sceglie un file qualsiasi; se è un backup valido, la conferma dice l'ultimo giorno con un segno o una pagina di diario, senza mostrarne il testo. Dopo la conferma si può solo chiudere l'app: i dati si sostituiscono alla riapertura, che ne dice l'esito.
+- Prima di esportare o ripristinare si salva il diario. Se non riesce, ci si ferma e lo si dice.
+- **Novità:** elenco delle versioni e di cosa è cambiato, dalla più recente. Si apre solo dalle impostazioni, mai da sola.
+
+| Dove | Testo |
+| --- | --- |
+| Esporta backup | Salva una copia dei tuoi dati in un file. |
+| Ripristina backup | Riprendi i dati da un file salvato. |
+| Novità | Cosa c'è in questa versione. |
+| Prima di esportare | Il file contiene tutto, anche il diario, e non è cifrato: chi lo apre può leggerlo. Conservalo in un posto sicuro. |
+| Esportazione riuscita | Backup salvato. |
+| Esportazione non riuscita | Non è stato possibile salvare il backup. I tuoi dati sono ancora qui: puoi riprovare. |
+| Diario non salvato | L'ultima pagina di diario non è ancora salvata. Riprova dalla sezione Diario, poi torna qui. |
+| Ripristinare questo backup? | Arriva fino a domenica 10 gennaio 2027. Prenderà il posto di tutto quello che c'è ora in Bloom, diario compreso. Se vuoi tenere i dati attuali, esportali prima. |
+| Nella conferma, senza segni né pagine | Non contiene ancora giorni segnati né pagine di diario. |
+| Nella conferma, backup vuoto | Questo backup è vuoto. |
+| Il backup è pronto | Chiudi Bloom e riaprila: troverai i dati del backup. |
+| Alla riapertura, riuscito | Backup ripristinato. |
+| Alla riapertura, non riuscito | Non è stato possibile ripristinare il backup. I tuoi dati di prima sono ancora qui. |
+| File non valido | Questo file non è un backup di Bloom, oppure è danneggiato. I tuoi dati non sono cambiati. |
+| Backup troppo recente | Questo backup viene da una versione più recente di Bloom. Aggiorna l'app e riprova. |
+| File non leggibile | Non è stato possibile leggere il file. I tuoi dati non sono cambiati. |
 
 ## 4. Regole di calcolo
 
@@ -110,7 +132,7 @@ Navigazione in basso con tre voci: Oggi, Diario, Andamento. Le impostazioni si a
 | Primo utilizzo | La data più vecchia tra creazione delle abitudini, segni e pagine di diario. Si ricava, non si memorizza |
 | Punteggio del giorno | Somma dei segni (`fatto` = 1, `minimo` = 0,5) divisa per le abitudini attive; senza abitudini attive vale 0 |
 | Colore del mosaico | Neutro: nessuna cura. Chiaro: punteggio fino a 1/3, o solo diario. Medio: oltre 1/3 e fino a 2/3. Intenso: oltre 2/3 |
-| Passi di Bloom | Numero totale di giorni di cura, senza scendere mai sotto il massimo già raggiunto. Il massimo si salva subito: togliere un segno appena messo non toglie il passo |
+| Passi di Bloom | Numero totale di giorni di cura, senza scendere mai sotto il massimo già raggiunto, salvo ripristinando un backup. Il massimo si salva subito: togliere un segno appena messo non toglie il passo |
 | Stadi di Bloom | Sette: Seme all'inizio, Germoglio a 1 passo, Prime foglie a 3, Foglie nuove a 7, Piantina a 14, In fiore a 30, In piena fioritura a 60 |
 | Cambio di giorno | Alle 3 di notte, ora locale, in tutta l'app: prima delle 3 la giornata è ancora quella di ieri. I giorni passati si possono modificare, quelli futuri no |
 
@@ -129,7 +151,11 @@ SQLite nella cartella privata dell'app. Date come testo `AAAA-MM-GG`, locali e s
 
 Un giorno non segnato non ha righe in `segni`. Punteggio, costanza e colori si calcolano, non si memorizzano.
 
-Il backup è una copia completa del database. Prima del ripristino si controllano integrità e versione dello schema. Il file non è cifrato e contiene il diario leggibile: l'app lo dice prima dell'esportazione. Il backup automatico di Android è disattivato.
+Il backup è una copia completa del database. Il file non è cifrato e contiene il diario leggibile: l'app lo dice prima dell'esportazione. Il backup automatico di Android è disattivato.
+
+Prima del ripristino si controllano, su una copia nella cartella privata, integrità, tabelle, versione dello schema e contenuto. Un backup con uno schema più vecchio si accetta e si aggiorna con le migrazioni; uno più recente dell'app si rifiuta. Un backup vuoto si accetta, ma la conferma lo dice.
+
+Il ripristino sostituisce tutti i dati, senza unirli, compresi i passi di Bloom anche se sono meno. Si applica all'avvio, prima di aprire il database: i dati di prima restano al loro posto finché il backup non è stato controllato di nuovo, poi la sostituzione avviene in un colpo solo. Si tenta una volta sola, e non resta una copia dei dati sostituiti.
 
 ## 6. Architettura
 
@@ -183,7 +209,7 @@ Disegno di riferimento della piantina: [bloom.svg](bloom.svg), che è lo stadio 
 
 ## 9. Prove e release
 
-Come in AppBilancio non ci sono test automatici: ogni tappa si prova a mano sul desktop e poi sul telefono. `--prova-calcoli` controlla le regole della sezione 4 su dati inventati, `--database` usa un file di prova, `--adesso AAAA-MM-GGThh:mm` fa partire l'orologio da un altro istante, `--simula-giorni N` riempie un database nuovo, indicato con `--database`, con N giorni di cura inventati fino a ieri.
+Come in AppBilancio non ci sono test automatici: ogni tappa si prova a mano sul desktop e poi sul telefono. `--prova-calcoli` controlla le regole della sezione 4 su dati inventati, `--prova-backup` controlla esportazione e ripristino su file temporanei, `--database` usa un file di prova, `--adesso AAAA-MM-GGThh:mm` fa partire l'orologio da un altro istante, `--simula-giorni N` riempie un database nuovo, indicato con `--database`, con N giorni di cura inventati fino a ieri.
 
 La release parte solo con un tag `vX.Y.Z` (o `vX.Y.Z-provaN`) uguale a `VERSION` in `CMakeLists.txt`. GitHub Actions compila, firma e pubblica l'APK. Il tag si invia solo dopo conferma.
 

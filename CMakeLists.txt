@@ -35,6 +35,7 @@ add_library(bloom_dominio STATIC
     src/dominio/accoglienza.h
     src/dominio/andamento.cpp
     src/dominio/andamento.h
+    src/dominio/backup.h
     src/dominio/bloom.cpp
     src/dominio/bloom.h
     src/dominio/data.cpp
@@ -53,10 +54,14 @@ bloom_imposta_avvisi(bloom_dominio)
 add_library(bloom_dati STATIC
     src/dati/archiviosqlite.cpp
     src/dati/archiviosqlite.h
+    src/dati/backupsqlite.cpp
+    src/dati/backupsqlite.h
     src/dati/migrazioni.cpp
     src/dati/migrazioni.h
     src/dati/orologiosistema.cpp
     src/dati/orologiosistema.h
+    src/dati/provabackup.cpp
+    src/dati/provabackup.h
     src/dati/repositorysqlite.cpp
     src/dati/repositorysqlite.h
     src/dati/utilsql.cpp
@@ -71,6 +76,8 @@ add_library(bloom_servizi STATIC
     src/servizi/servizioabitudini.h
     src/servizi/servizioandamento.cpp
     src/servizi/servizioandamento.h
+    src/servizi/serviziobackup.cpp
+    src/servizi/serviziobackup.h
     src/servizi/serviziobloom.cpp
     src/servizi/serviziobloom.h
     src/servizi/serviziodiario.cpp
@@ -90,6 +97,8 @@ qt_add_executable(bloom
     src/viewmodel/abitudiniviewmodel.h
     src/viewmodel/andamentoviewmodel.cpp
     src/viewmodel/andamentoviewmodel.h
+    src/viewmodel/backupviewmodel.cpp
+    src/viewmodel/backupviewmodel.h
     src/viewmodel/bloomviewmodel.cpp
     src/viewmodel/bloomviewmodel.h
     src/viewmodel/diarioviewmodel.cpp
@@ -135,6 +144,8 @@ qt_add_qml_module(bloom
         qml/PaginaAndamento.qml
         qml/PaginaCalendario.qml
         qml/PaginaDiario.qml
+        qml/PaginaImpostazioni.qml
+        qml/PaginaNovita.qml
         qml/PaginaOggi.qml
         qml/PaginaPassata.qml
         qml/PaginePassate.qml

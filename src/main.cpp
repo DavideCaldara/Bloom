@@ -1,13 +1,17 @@
 #include "dati/archiviosqlite.h"
+#include "dati/backupsqlite.h"
 #include "dati/orologiosistema.h"
+#include "dati/provabackup.h"
 #include "servizi/servizioabitudini.h"
 #include "servizi/servizioandamento.h"
+#include "servizi/serviziobackup.h"
 #include "servizi/serviziobloom.h"
 #include "servizi/serviziodiario.h"
 #include "servizi/servizioprovacalcoli.h"
 #include "servizi/serviziosegni.h"
 #include "viewmodel/abitudiniviewmodel.h"
 #include "viewmodel/andamentoviewmodel.h"
+#include "viewmodel/backupviewmodel.h"
 #include "viewmodel/bloomviewmodel.h"
 #include "viewmodel/diarioviewmodel.h"
 #include "viewmodel/oggiviewmodel.h"
@@ -62,6 +66,29 @@ int provaCalcoli()
     }
 }
 
+// «--prova-backup» (sviluppo): lavora in una cartella temporanea.
+int provaBackupDaRigaDiComando()
+{
+    try {
+        const EsitoProvaBackup esito = provaBackup();
+        scrivi(esito.resoconto, stdout);
+        return esito.riuscita ? 0 : 1;
+    } catch (const std::exception &errore) {
+        scrivi(std::string("Prova interrotta: ") + errore.what() + "\n", stderr);
+        return 1;
+    }
+}
+
+BackupViewModel::Avvio avvioDopo(EsitoRipristino esito)
+{
+    switch (esito) {
+    case EsitoRipristino::Nessuno: break;
+    case EsitoRipristino::Riuscito: return BackupViewModel::Avvio::Ripristinato;
+    case EsitoRipristino::NonRiuscito: return BackupViewModel::Avvio::NonRipristinato;
+    }
+    return BackupViewModel::Avvio::SenzaRipristino;
+}
+
 // Toglie la schermata di avvio dopo il primo fotogramma, per non mostrare uno schermo vuoto.
 void nascondiSplashAndroid(const QQmlApplicationEngine &motore)
 {
@@ -92,6 +119,8 @@ int main(int argc, char *argv[])
     const QStringList argomenti = QCoreApplication::arguments();
     if (argomenti.contains(QStringLiteral("--prova-calcoli")))
         return provaCalcoli();
+    if (argomenti.contains(QStringLiteral("--prova-backup")))
+        return provaBackupDaRigaDiComando();
 
     // «--database <file>» (sviluppo): usa un altro file al posto di quello dell'app.
     QString percorsoDatabase;
@@ -140,10 +169,12 @@ int main(int argc, char *argv[])
 
     // L'ordine delle dichiarazioni fa distruggere il motore QML per primo.
     std::unique_ptr<ArchivioSqlite> archivio;
+    EsitoRipristino ripristino = EsitoRipristino::Nessuno;
     try {
         // I dati veri non si toccano: servono --database e un file che non esiste ancora.
         if (giorniDaSimulare && (!argomenti.contains(QStringLiteral("--database")) || QFile::exists(percorsoDatabase)))
             throw std::runtime_error("--simula-giorni richiede --database con un file che non esiste ancora.");
+        ripristino = BackupSqlite::applicaRipristino(percorsoDatabase);
         archivio = ArchivioSqlite::apri(percorsoDatabase);
         if (giorniDaSimulare)
             simulaGiorniDiCura(*archivio, orologio.oggi(), *giorniDaSimulare);
@@ -163,11 +194,14 @@ int main(int argc, char *argv[])
     ServizioDiario servizioDiario(*archivio, orologio);
     ServizioAndamento servizioAndamento(*archivio, orologio);
     ServizioBloom servizioBloom(*archivio, orologio);
+    BackupSqlite archivioBackup(percorsoDatabase);
+    ServizioBackup servizioBackup(archivioBackup, orologio);
     AbitudiniViewModel abitudini(servizioAbitudini);
     OggiViewModel oggi(servizioSegni, orologio);
     DiarioViewModel diario(servizioDiario, orologio);
     AndamentoViewModel andamento(servizioAndamento, servizioSegni, orologio);
     BloomViewModel piantina(servizioBloom);
+    BackupViewModel backup(servizioBackup, diario, avvioDopo(ripristino));
     QObject::connect(&abitudini, &AbitudiniViewModel::abitudiniCambiate, &oggi, &OggiViewModel::aggiorna);
     // Oggi avvisa per segni, abitudini e cambio di giornata; il diario per le sue pagine.
     QObject::connect(&oggi, &OggiViewModel::cambiato, &andamento, &AndamentoViewModel::aggiorna);
@@ -190,6 +224,7 @@ int main(int argc, char *argv[])
         {QStringLiteral("diario"), QVariant::fromValue(&diario)},
         {QStringLiteral("andamento"), QVariant::fromValue(&andamento)},
         {QStringLiteral("bloom"), QVariant::fromValue(&piantina)},
+        {QStringLiteral("backup"), QVariant::fromValue(&backup)},
     });
     motore.loadFromModule("Bloom", "Main");
     nascondiSplashAndroid(motore);

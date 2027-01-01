@@ -173,6 +173,52 @@ Poi la crescita che avviene fuori da Oggi:
 
 Sul telefono, in più: l'animazione è fluida e, se usavi già l'app, Bloom si apre allo stadio dei giorni già segnati, senza animazione.
 
+## Provare la tappa 6
+
+Con lo stesso percorso di Qt e solo dati inventati. La reinstallazione si simula con due database: si esporta dal primo e si ripristina nel secondo. Se ripeti la prova, cambia i nomi dei file.
+
+```powershell
+.\build\desktop\bloom.exe --database "$env:TEMP\bloom-backup-a.db" --simula-giorni 29
+```
+
+1. In Oggi, in alto a destra, c'è l'ingranaggio. Aprilo: ci sono Esporta backup, Ripristina backup, Novità e la versione.
+2. Apri Novità e torna indietro con Esc.
+3. Torna a Oggi, apri il Diario, scrivi una riga inventata e, senza aspettare «Salvata», torna subito alle impostazioni. Tocca «Esporta backup»: compare l'avviso sul diario leggibile.
+4. Tocca «Scegli dove»: il nome proposto è `bloom-` con la data di oggi. Salva il file fuori dal repository: compare «Backup salvato.».
+5. Ripeti l'esportazione e annulla nel selettore: non compare nessun messaggio.
+
+Chiudi e apri un'app vuota:
+
+```powershell
+.\build\desktop\bloom.exe --database "$env:TEMP\bloom-backup-b.db"
+```
+
+6. In Oggi crea un'abitudine qualsiasi, per riconoscere i dati di prima.
+7. In Impostazioni tocca «Ripristina backup» e scegli un file che non è un backup, per esempio un'immagine: viene rifiutato e i dati restano.
+8. Scegli il backup del punto 4: la conferma dice che arriva fino a oggi. Annulla: non cambia nulla.
+9. Sceglilo di nuovo e tocca «Ripristina»: resta solo «Chiudi Bloom», e nemmeno Esc toglie la finestra. Chiudi.
+10. Riapri con lo stesso comando: compare «Backup ripristinato.». L'abitudine del punto 6 non c'è più; ci sono l'abitudine inventata, la pagina di oggi e Bloom in fiore.
+11. Chiudi e riapri ancora: il messaggio non si ripete.
+
+Esportazione, ripristino, file rifiutati ed errori si controllano anche da soli, in una cartella temporanea; ogni riga deve iniziare con `ok`:
+
+```powershell
+.\build\desktop\bloom.exe --prova-backup | Out-Host
+```
+
+### Sul telefono
+
+**Disinstallare Bloom cancella tutti i dati.** Prima di farlo:
+
+1. Esporta il backup e salvalo in una cartella del telefono fuori dall'app, per esempio Download.
+2. Controlla con l'app dei file che ci sia e che non sia di 0 byte.
+3. Copiane una seconda copia altrove, per esempio sul PC, fuori dal repository. Contiene il diario leggibile.
+4. Senza disinstallare, prova a ripristinarlo: se la conferma mostra il giorno giusto, il file è buono. Tocca «Annulla».
+
+Solo a questo punto disinstalla, reinstalla e ripristina il backup: abitudini, segni, diario e Bloom tornano com'erano. L'APK di debug e quello firmato hanno firme diverse: per passare dall'uno all'altro serve disinstallare.
+
+In più: esporta una seconda volta scegliendo lo stesso file, se il selettore lo permette, e controlla che si possa ancora ripristinare; dopo «Chiudi Bloom» l'app si chiude davvero; il gesto «indietro» chiude la conferma e poi le pagine aperte.
+
 ## Regole di calcolo
 
 Le regole di calcolo si controllano su dati inventati, in memoria; ogni riga deve iniziare con `ok`:

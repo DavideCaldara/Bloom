@@ -15,6 +15,7 @@ ApplicationWindow {
     required property DiarioViewModel diario
     required property AndamentoViewModel andamento
     required property BloomViewModel bloom
+    required property BackupViewModel backup
 
     property int sezione: 0
     property bool chiusuraRifiutata: false
@@ -29,7 +30,7 @@ ApplicationWindow {
 
     // Se il diario non si salva, la prima volta la finestra resta aperta e lo mostra.
     onClosing: chiusura => {
-        if (diario.salvaTutto() || chiusuraRifiutata)
+        if (backup.pronto || diario.salvaTutto() || chiusuraRifiutata)
             return
         chiusuraRifiutata = true
         chiusura.accepted = false
@@ -76,6 +77,10 @@ ApplicationWindow {
                 bloom: finestra.bloom
                 onGestioneRichiesta: pila.push(gestioneAbitudini)
                 onDiarioRichiesto: finestra.sezione = 1
+                onImpostazioniRichieste: {
+                    finestra.backup.togliMessaggio()
+                    pila.push(impostazioni)
+                }
             }
             PaginaDiario {
                 diario: finestra.diario
@@ -129,6 +134,76 @@ ApplicationWindow {
         }
     }
 
+    Component {
+        id: impostazioni
+
+        PaginaImpostazioni {
+            backup: finestra.backup
+            onIndietro: finestra.chiudiPagina()
+            onNovitaRichiesta: pila.push(novita)
+        }
+    }
+
+    Component {
+        id: novita
+
+        PaginaNovita {
+            onIndietro: finestra.chiudiPagina()
+        }
+    }
+
+    // Dopo la conferma si può solo chiudere: quello che si scrive ora andrebbe perso.
+    DialogoBase {
+        visible: finestra.backup.pronto
+        closePolicy: Popup.NoAutoClose
+        title: qsTr("Il backup è pronto")
+
+        contentItem: ColumnLayout {
+            spacing: 12
+
+            Label {
+                Layout.fillWidth: true
+                text: qsTr("Chiudi Bloom e riaprila: troverai i dati del backup.")
+                color: Stile.testo
+                wrapMode: Text.Wrap
+            }
+            Button {
+                Layout.alignment: Qt.AlignRight
+                highlighted: true
+                text: qsTr("Chiudi Bloom")
+                onClicked: Qt.quit()
+            }
+        }
+    }
+
+    DialogoBase {
+        id: esitoRipristino
+        title: finestra.backup.titoloEsito
+        Component.onCompleted: {
+            if (title.length > 0)
+                open()
+        }
+
+        contentItem: ColumnLayout {
+            spacing: 12
+
+            Label {
+                Layout.fillWidth: true
+                visible: text.length > 0
+                text: finestra.backup.testoEsito
+                color: Stile.testo
+                wrapMode: Text.Wrap
+            }
+            Button {
+                Layout.alignment: Qt.AlignRight
+                flat: true
+                text: qsTr("Chiudi")
+                Material.foreground: Stile.accento
+                onClicked: esitoRipristino.close()
+            }
+        }
+    }
+
     footer: BarraNavigazione {
         visible: pila.depth === 1
         sezione: finestra.sezione
@@ -139,7 +214,7 @@ ApplicationWindow {
     // poi torna a Oggi; da Oggi lascia che Android mandi l'app in secondo piano.
     Shortcut {
         sequences: ["Back", "Esc"]
-        enabled: pila.depth > 1 || finestra.sezione !== 0
+        enabled: !finestra.backup.pronto && (pila.depth > 1 || finestra.sezione !== 0)
         onActivated: {
             if (pila.depth > 1)
                 finestra.chiudiPagina()

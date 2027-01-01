@@ -17,6 +17,7 @@ Page {
     readonly property bool crescitaDaMostrare: visible && bloom.cresciuta
     signal gestioneRichiesta()
     signal diarioRichiesto()
+    signal impostazioniRichieste()
 
     title: qsTr("Oggi")
     background: null
@@ -59,14 +60,29 @@ Page {
             width: parent.width - 2 * Stile.margine
             spacing: 10
 
-            Label {
+            RowLayout {
                 Layout.fillWidth: true
-                text: pagina.oggi.saluto
-                color: Stile.testo
-                font.pixelSize: Stile.testoTitolo
-                font.weight: Font.Bold
-                wrapMode: Text.Wrap
-                Accessible.role: Accessible.Heading
+                spacing: 8
+
+                Label {
+                    Layout.fillWidth: true
+                    text: pagina.oggi.saluto
+                    color: Stile.testo
+                    font.pixelSize: Stile.testoTitolo
+                    font.weight: Font.Bold
+                    wrapMode: Text.Wrap
+                    Accessible.role: Accessible.Heading
+                }
+                // I margini negativi allineano il disegno, non l'area da toccare, al bordo e al saluto.
+                PulsanteIcona {
+                    Layout.alignment: Qt.AlignTop
+                    Layout.topMargin: -3
+                    Layout.bottomMargin: -3
+                    Layout.rightMargin: -10
+                    nome: "impostazioni"
+                    text: qsTr("Impostazioni")
+                    onClicked: pagina.impostazioniRichieste()
+                }
             }
             Label {
                 Layout.fillWidth: true
