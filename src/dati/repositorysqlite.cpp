@@ -44,6 +44,20 @@ StatoSegno leggiStato(const QVariant &valore)
     return *letto;
 }
 
+PaginaDiario leggiPagina(const QSqlQuery &q)
+{
+    PaginaDiario pagina;
+    pagina.data = sql::data(q.value(0));
+    if (const std::optional<std::string> umore = sql::testoOpzionale(q.value(1))) {
+        pagina.umore = umoreDaTesto(*umore);
+        if (!pagina.umore)
+            throw ErroreDati("Umore sconosciuto: " + *umore);
+    }
+    pagina.testo = sql::stringa(q.value(2));
+    pagina.aggiornataIl = sql::stringa(q.value(3));
+    return pagina;
+}
+
 } // namespace
 
 std::vector<Abitudine> RepositorioAbitudiniSqlite::tutte()
@@ -127,6 +141,49 @@ void RepositorioSegniSqlite::rimuovi(Id abitudineId, const Data &data)
 {
     QSqlQuery q = sql::prepara(m_db, QStringLiteral("DELETE FROM segni WHERE abitudine_id = ? AND data = ?"));
     q.addBindValue(static_cast<qint64>(abitudineId));
+    q.addBindValue(sql::testo(data.iso()));
+    sql::esegui(q);
+}
+
+std::optional<PaginaDiario> RepositorioDiarioSqlite::delGiorno(const Data &data)
+{
+    QSqlQuery q = sql::prepara(m_db, QStringLiteral(
+        "SELECT data, umore, testo, aggiornata_il FROM pagine_diario WHERE data = ?"));
+    q.addBindValue(sql::testo(data.iso()));
+    sql::esegui(q);
+    if (!q.next())
+        return std::nullopt;
+    return leggiPagina(q);
+}
+
+std::vector<PaginaDiario> RepositorioDiarioSqlite::primaDi(const Data &data)
+{
+    QSqlQuery q = sql::prepara(m_db, QStringLiteral(
+        "SELECT data, umore, testo, aggiornata_il FROM pagine_diario WHERE data < ? ORDER BY data DESC"));
+    q.addBindValue(sql::testo(data.iso()));
+    sql::esegui(q);
+    std::vector<PaginaDiario> pagine;
+    while (q.next())
+        pagine.push_back(leggiPagina(q));
+    return pagine;
+}
+
+void RepositorioDiarioSqlite::salva(const PaginaDiario &pagina)
+{
+    QSqlQuery q = sql::prepara(m_db, QStringLiteral(
+        "INSERT INTO pagine_diario(data, umore, testo, aggiornata_il) VALUES(?, ?, ?, ?)"
+        " ON CONFLICT(data) DO UPDATE SET umore = excluded.umore, testo = excluded.testo,"
+        " aggiornata_il = excluded.aggiornata_il"));
+    q.addBindValue(sql::testo(pagina.data.iso()));
+    q.addBindValue(pagina.umore ? QVariant(sql::testo(testo(*pagina.umore))) : QVariant());
+    q.addBindValue(sql::testo(pagina.testo));
+    q.addBindValue(sql::testo(pagina.aggiornataIl));
+    sql::esegui(q);
+}
+
+void RepositorioDiarioSqlite::rimuovi(const Data &data)
+{
+    QSqlQuery q = sql::prepara(m_db, QStringLiteral("DELETE FROM pagine_diario WHERE data = ?"));
     q.addBindValue(sql::testo(data.iso()));
     sql::esegui(q);
 }

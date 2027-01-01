@@ -2,10 +2,13 @@
 #include "dati/orologiosistema.h"
 #include "servizi/servizioabitudini.h"
 #include "servizi/servizioprovacalcoli.h"
+#include "servizi/serviziodiario.h"
 #include "servizi/serviziosegni.h"
 #include "viewmodel/abitudiniviewmodel.h"
+#include "viewmodel/diarioviewmodel.h"
 #include "viewmodel/oggiviewmodel.h"
 
+#include <QDateTime>
 #include <QDir>
 #include <QFontDatabase>
 #include <QGuiApplication>
@@ -106,8 +109,18 @@ int main(int argc, char *argv[])
     if (QFontDatabase::addApplicationFont(QStringLiteral(":/qt/qml/Bloom/font/Nunito.ttf")) < 0)
         qWarning() << "Font Nunito non caricato: si usa quello di sistema.";
 
+    // «--adesso AAAA-MM-GGThh:mm» (sviluppo): fa partire l'orologio da un altro istante.
+    OrologioDiSistema orologio;
+    if (const qsizetype indice = argomenti.indexOf(QStringLiteral("--adesso")); indice >= 0) {
+        const QDateTime partenza = QDateTime::fromString(argomenti.value(indice + 1), Qt::ISODate);
+        if (!partenza.isValid()) {
+            scrivi("Dopo --adesso serve un istante come 2027-01-31T22:30.\n", stderr);
+            return 1;
+        }
+        orologio = OrologioDiSistema(partenza);
+    }
+
     // L'ordine delle dichiarazioni fa distruggere il motore QML per primo.
-    const OrologioDiSistema orologio;
     std::unique_ptr<ArchivioSqlite> archivio;
     try {
         archivio = ArchivioSqlite::apri(percorsoDatabase);
@@ -124,11 +137,14 @@ int main(int argc, char *argv[])
 
     ServizioAbitudini servizioAbitudini(*archivio, orologio);
     ServizioSegni servizioSegni(*archivio, orologio);
+    ServizioDiario servizioDiario(*archivio, orologio);
     AbitudiniViewModel abitudini(servizioAbitudini);
     OggiViewModel oggi(servizioSegni, orologio);
+    DiarioViewModel diario(servizioDiario, orologio);
     QObject::connect(&abitudini, &AbitudiniViewModel::abitudiniCambiate, &oggi, &OggiViewModel::aggiorna);
     // Al ritorno in primo piano il giorno può essere cambiato.
     QObject::connect(&app, &QGuiApplication::applicationStateChanged, &oggi, &OggiViewModel::controllaOrologio);
+    QObject::connect(&app, &QGuiApplication::applicationStateChanged, &diario, &DiarioViewModel::statoAppCambiato);
 
     QQmlApplicationEngine motore;
     QObject::connect(
@@ -138,6 +154,7 @@ int main(int argc, char *argv[])
     motore.setInitialProperties({
         {QStringLiteral("oggi"), QVariant::fromValue(&oggi)},
         {QStringLiteral("abitudini"), QVariant::fromValue(&abitudini)},
+        {QStringLiteral("diario"), QVariant::fromValue(&diario)},
     });
     motore.loadFromModule("Bloom", "Main");
     nascondiSplashAndroid(motore);

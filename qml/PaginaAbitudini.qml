@@ -15,27 +15,9 @@ Page {
     title: qsTr("Le tue abitudini")
     background: Rectangle { color: Stile.sfondo }
 
-    header: RowLayout {
-        spacing: 4
-
-        PulsanteIcona {
-            Layout.leftMargin: 8
-            Layout.topMargin: 12
-            nome: "indietro"
-            text: qsTr("Indietro")
-            onClicked: pagina.indietro()
-        }
-        Label {
-            Layout.fillWidth: true
-            Layout.topMargin: 12
-            Layout.rightMargin: Stile.margine
-            text: pagina.title
-            color: Stile.testo
-            font.pixelSize: Stile.testoTitolo
-            font.weight: Font.Bold
-            wrapMode: Text.Wrap
-            Accessible.role: Accessible.Heading
-        }
+    header: IntestazionePagina {
+        titolo: pagina.title
+        onIndietro: pagina.indietro()
     }
 
     DialogoAbitudine {

@@ -2,6 +2,7 @@
 
 #include "dominio/accoglienza.h"
 #include "servizi/servizioabitudini.h"
+#include "servizi/serviziodiario.h"
 #include "servizi/serviziosegni.h"
 
 #include <string_view>
@@ -51,6 +52,19 @@ std::string riga(ServizioSegni &segni, const Data &giorno)
         risultato += risultato.empty() ? "" : ", ";
         risultato += a.abitudine.nome + "=";
         risultato += a.stato ? testo(*a.stato) : "-";
+    }
+    return risultato.empty() ? "nessuna" : risultato;
+}
+
+// Le pagine dell'elenco: «2024-02-28 serena [testo]».
+std::string elenco(const std::vector<PaginaDiario> &pagine)
+{
+    std::string risultato;
+    for (const PaginaDiario &p : pagine) {
+        risultato += risultato.empty() ? "" : ", ";
+        risultato += p.data.iso() + " ";
+        risultato += p.umore ? testo(*p.umore) : "-";
+        risultato += " [" + p.testo + "]";
     }
     return risultato.empty() ? "nessuna" : risultato;
 }
@@ -149,6 +163,30 @@ ServizioProvaCalcoli::Esito ServizioProvaCalcoli::esegui()
     abitudini.modifica(uno, "Uno bis", "");
     r.controlla("Senza più minimo, il segno resta", riga(segni, giorno3), "Tre=-, Due=-, Uno bis=minimo");
     r.controlla("Nomi doppi accettati", siNo(abitudini.modifica(due, "Tre", "").empty()), "sì");
+
+    r.sezione("Fine della giornata, alle 3");
+    orologio.imposta(giorno3, 2);
+    r.controlla("Ore 2 del 1° marzo", orologio.oggi().iso(), "2024-02-29");
+    orologio.imposta(giorno3, 3);
+    r.controlla("Ore 3 del 1° marzo", orologio.oggi().iso(), "2024-03-01");
+    r.controlla("Istante", Istante{giorno3, 9, 5, 0}.iso(), "2024-03-01T09:05:00");
+
+    r.sezione("Diario");
+    ServizioDiario diario(*archivio, orologio);
+    const std::string conSpazi = "  Prima riga\n\nseconda, così \n";
+    r.controlla("Pagina mai scritta valida", siNo(diario.pagina(giorno3).valida()), "no");
+    diario.salva(giorno1, std::nullopt, conSpazi);
+    r.controlla("Il testo si conserva com'è", siNo(diario.pagina(giorno1).testo == conSpazi), "sì");
+    diario.salva(giorno1, std::nullopt, "uno");
+    diario.salva(giorno2, Umore::CosiCosi, "");
+    diario.salva(giorno3, Umore::Serena, "tre");
+    r.controlla("Passate, senza oggi", elenco(diario.passate()), "2024-02-29 cosi_cosi [], 2024-02-28 - [uno]");
+    r.controlla("Scritta il", diario.pagina(giorno3).aggiornataIl, "2024-03-01T03:00:00");
+    r.controlla("Scrivere domani", siNo(diario.salva(giorno3.piuGiorni(1), std::nullopt, "no")), "no");
+    diario.salva(giorno1, Umore::Pesante, "uno bis");
+    diario.salva(giorno2, std::nullopt, " \n\t\xC2\xA0");
+    r.controlla("Modificata una, svuotata l'altra", elenco(diario.passate()), "2024-02-28 pesante [uno bis]");
+    r.controlla("La pagina svuotata è stata tolta", siNo(archivio->diario().delGiorno(giorno2).has_value()), "no");
 
     r.sezione("Accoglienza");
     constexpr std::pair<int, std::string_view> ore[] = {{4, "sera"}, {5, "mattina"}, {11, "mattina"},

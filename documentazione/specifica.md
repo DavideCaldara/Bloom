@@ -27,7 +27,7 @@ Navigazione in basso con tre voci: Oggi, Diario, Andamento. Le impostazioni si a
 - Una riga per ogni abitudine attiva, con cerchio vuoto, mezzo o pieno.
 - Un tocco alterna fatto e non segnato; da `minimo` passa a `fatto`. Una pressione lunga apre tutti gli stati disponibili.
 - Senza abitudini, un invito calmo ad aggiungere la prima.
-- Invito ad aprire la pagina di diario del giorno: porta alla sezione Diario.
+- Invito ad aprire la pagina di diario del giorno: porta alla sezione Diario. Se la pagina è già scritta, invita a rileggerla.
 - Gestione delle abitudini: aggiungere, rinominare, riordinare, archiviare e ripristinare. Dopo la creazione si modificano nome e descrizione del minimo, non il tipo, che cambierebbe il senso dello storico. I nomi doppi sono ammessi. Un'abitudine nuova o ripristinata va in fondo all'elenco.
 - L'icona delle impostazioni compare dalla tappa 6.
 
@@ -42,12 +42,26 @@ Navigazione in basso con tre voci: Oggi, Diario, Andamento. Le impostazioni si a
 | Tutte segnate, anche al minimo | Che bella giornata di cura. |
 | Invito senza abitudini | Qui c'è spazio per le tue piccole cose. Quando vuoi, aggiungi la prima. |
 | Invito al diario | Vuoi scrivere due righe su oggi? |
+| Invito al diario, a pagina già scritta | Rileggi la tua pagina di oggi |
 
 ### Diario
-- Umore facoltativo: Pesante, Così così, Serena.
+- Umore facoltativo: Pesante, Così così, Sereno. Un secondo tocco sull'umore scelto lo toglie.
 - Campo di testo a tutta pagina, senza limite di lunghezza.
-- Pulsante «Salva pagina», più salvataggio automatico dopo una breve pausa nella scrittura e quando l'app va in secondo piano.
-- «Pagine passate»: elenco dalla più recente; ogni pagina si può riaprire e modificare.
+- Pulsante «Salva pagina», più salvataggio automatico dopo una pausa di un secondo e mezzo nella scrittura, cambiando sezione o pagina, chiudendo la finestra e quando l'app va in secondo piano. Accanto al pulsante una scritta discreta dice quando la pagina è salvata.
+- Se il salvataggio non riesce, il testo resta sullo schermo e si può riprovare.
+- Una pagina svuotata, senza testo né umore, viene tolta, anche se è di un giorno passato.
+- Se la giornata finisce mentre si scrive, il testo resta nella pagina aperta. Quella nuova compare rientrando nella sezione Diario o riportando l'app in primo piano.
+- «Pagine passate»: elenco dalla più recente; ogni pagina si può riaprire e modificare. Ci sono solo i giorni precedenti che hanno già una pagina, ognuno con data, umore se c'è e inizio del testo.
+
+| Dove | Testo |
+| --- | --- |
+| Sopra l'umore | Come ti senti? |
+| Campo vuoto, oggi | Scrivi quello che vuoi, anche poco. |
+| Campo vuoto, giorno passato | Scrivi quello che vuoi ricordare. |
+| Nessuna pagina passata | Qui ritroverai le pagine dei giorni passati. |
+| Pagina passata senza testo | Solo l'umore |
+| Pagina salvata | Salvata |
+| Salvataggio non riuscito | Non è stato possibile salvare. Il testo è ancora qui: puoi riprovare. |
 
 ### Andamento
 - Mese a mosaico, settimana da lunedì, con passaggio ai mesi precedenti.
@@ -75,19 +89,19 @@ Navigazione in basso con tre voci: Oggi, Diario, Andamento. Le impostazioni si a
 | Colore del mosaico | Neutro: nessuna cura. Chiaro: punteggio fino a 1/3, o solo diario. Medio: oltre 1/3 e fino a 2/3. Intenso: oltre 2/3 |
 | Passi di Bloom | Numero totale di giorni di cura, senza scendere mai sotto il massimo già raggiunto |
 | Stadi di Bloom | Nuovo stadio a 1, 3, 7, 14, 30 e 60 passi. Il fiore compare a 30 |
-| Cambio di giorno | Mezzanotte locale. I giorni passati si possono modificare, quelli futuri no |
+| Cambio di giorno | Alle 3 di notte, ora locale, in tutta l'app: prima delle 3 la giornata è ancora quella di ieri. I giorni passati si possono modificare, quelli futuri no |
 
 Archiviare un'abitudine la toglie da Oggi e conserva lo storico.
 
 ## 5. Dati
 
-SQLite nella cartella privata dell'app. Date come testo `AAAA-MM-GG`, locali e senza fuso. Schema modificato solo con migrazioni numerate (`PRAGMA user_version`), eseguite in transazione.
+SQLite nella cartella privata dell'app. Date come testo `AAAA-MM-GG`, locali e senza fuso; indicano la giornata dell'app, che finisce alle 3. `aggiornata_il` è la data e ora reale del salvataggio, `AAAA-MM-GGThh:mm:ss`. Schema modificato solo con migrazioni numerate (`PRAGMA user_version`), eseguite in transazione.
 
 | Tabella | Colonne principali | Vincoli |
 | --- | --- | --- |
 | `abitudini` | `id`, `nome`, `tipo` (`da_fare`, `da_evitare`), `descrizione_minimo`, `ordine`, `creata_il`, `archiviata_il` | `nome` non vuoto |
 | `segni` | `abitudine_id`, `data`, `stato` (`fatto`, `minimo`) | Chiave `abitudine_id` + `data` |
-| `pagine_diario` | `data`, `umore` (`pesante`, `cosi_cosi`, `serena`, o nullo), `testo`, `aggiornata_il` | Chiave `data` |
+| `pagine_diario` | `data`, `umore` (`pesante`, `cosi_cosi`, `serena` per Sereno, o nullo), `testo`, `aggiornata_il` | Chiave `data` |
 | `stato_bloom` | `passi_massimi` | Una sola riga. Creata dalla prima migrazione, usata dalla tappa 5 |
 
 Un giorno non segnato non ha righe in `segni`. Punteggio, costanza e colori si calcolano, non si memorizzano.
@@ -121,7 +135,7 @@ Atmosfera calma: un solo accento verde, riquadri grandi e arrotondati, una picco
 | Accento | `#35705A` |
 | Voce di navigazione attiva | `#CBDFD5` |
 | Mosaico chiaro, medio, intenso | `#BFE0C8`, `#7DB496`, `#4F8F72` |
-| Umore Pesante, Così così, Serena | `#D9DEEA`, `#E4E8DC`, `#CFE6D6` |
+| Umore Pesante, Così così, Sereno | `#D9DEEA`, `#E4E8DC`, `#CFE6D6` |
 
 Font Nunito, incluso nell'app. Titoli 28 px, testo 15–17 px, aree da toccare alte almeno 44 px. Il tema scuro si definisce nella tappa 7.
 
@@ -142,7 +156,7 @@ Disegno di riferimento della piantina: [bloom.svg](bloom.svg). Gli altri stadi s
 
 ## 9. Prove e release
 
-Come in AppBilancio non ci sono test automatici: ogni tappa si prova a mano sul desktop e poi sul telefono. `--prova-calcoli` controlla le regole della sezione 4 su dati inventati, `--database` usa un file di prova.
+Come in AppBilancio non ci sono test automatici: ogni tappa si prova a mano sul desktop e poi sul telefono. `--prova-calcoli` controlla le regole della sezione 4 su dati inventati, `--database` usa un file di prova, `--adesso AAAA-MM-GGThh:mm` fa partire l'orologio da un altro istante.
 
 La release parte solo con un tag `vX.Y.Z` (o `vX.Y.Z-provaN`) uguale a `VERSION` in `CMakeLists.txt`. GitHub Actions compila, firma e pubblica l'APK. Il tag si invia solo dopo conferma.
 

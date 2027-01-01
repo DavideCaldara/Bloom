@@ -11,6 +11,7 @@ Page {
 
     required property OggiViewModel oggi
     required property AbitudiniViewModel abitudini
+    required property PaginaDiarioViewModel paginaDiario
     signal gestioneRichiesta()
     signal diarioRichiesto()
 
@@ -149,7 +150,8 @@ Page {
                 Layout.fillWidth: true
                 Layout.topMargin: 14
                 padding: 16
-                text: qsTr("Vuoi scrivere due righe su oggi?")
+                text: pagina.paginaDiario.salvata ? qsTr("Rileggi la tua pagina di oggi")
+                                                  : qsTr("Vuoi scrivere due righe su oggi?")
                 Accessible.name: text
                 onClicked: pagina.diarioRichiesto()
 

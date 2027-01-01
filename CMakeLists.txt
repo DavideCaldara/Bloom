@@ -35,6 +35,9 @@ add_library(bloom_dominio STATIC
     src/dominio/accoglienza.h
     src/dominio/data.cpp
     src/dominio/data.h
+    src/dominio/diario.cpp
+    src/dominio/diario.h
+    src/dominio/orologio.cpp
     src/dominio/orologio.h
     src/dominio/repository.h
 )
@@ -62,6 +65,8 @@ bloom_imposta_avvisi(bloom_dati)
 add_library(bloom_servizi STATIC
     src/servizi/servizioabitudini.cpp
     src/servizi/servizioabitudini.h
+    src/servizi/serviziodiario.cpp
+    src/servizi/serviziodiario.h
     src/servizi/servizioprovacalcoli.cpp
     src/servizi/servizioprovacalcoli.h
     src/servizi/serviziosegni.cpp
@@ -75,10 +80,17 @@ qt_add_executable(bloom
     src/main.cpp
     src/viewmodel/abitudiniviewmodel.cpp
     src/viewmodel/abitudiniviewmodel.h
+    src/viewmodel/diarioviewmodel.cpp
+    src/viewmodel/diarioviewmodel.h
+    src/viewmodel/formatodata.h
     src/viewmodel/modelloabitudini.cpp
     src/viewmodel/modelloabitudini.h
+    src/viewmodel/modellopagine.cpp
+    src/viewmodel/modellopagine.h
     src/viewmodel/oggiviewmodel.cpp
     src/viewmodel/oggiviewmodel.h
+    src/viewmodel/paginadiarioviewmodel.cpp
+    src/viewmodel/paginadiarioviewmodel.h
 )
 
 # src/viewmodel serve al registro dei tipi QML generato, che include gli header per nome semplice.
@@ -96,18 +108,23 @@ qt_add_qml_module(bloom
         qml/DialogoAbitudine.qml
         qml/DialogoBase.qml
         qml/DialogoStato.qml
+        qml/EditorPagina.qml
         qml/FinestraErrore.qml
         qml/Icona.qml
+        qml/IntestazionePagina.qml
         qml/Main.qml
         qml/PaginaAbitudini.qml
         qml/PaginaAndamento.qml
         qml/PaginaDiario.qml
         qml/PaginaOggi.qml
+        qml/PaginaPassata.qml
+        qml/PaginePassate.qml
         qml/PaginaSezione.qml
         qml/Piantina.qml
         qml/PulsanteIcona.qml
         qml/RigaAbitudine.qml
         qml/Riquadro.qml
+        qml/SceltaUmore.qml
         qml/Stile.qml
     # Font incluso nell'app, con la sua licenza.
     RESOURCES

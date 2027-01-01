@@ -4,31 +4,47 @@
 
 namespace bloom {
 
+// Data e ora locali, senza fuso.
+struct Istante
+{
+    Data data;
+    int ora = 0;
+    int minuto = 0;
+    int secondo = 0;
+
+    // «AAAA-MM-GGThh:mm:ss».
+    std::string iso() const;
+};
+
+// La giornata di Bloom finisce alle 3 di notte: prima di quell'ora è ancora quella di ieri.
+inline constexpr int oraFineGiornata = 3;
+Data giornataDi(const Istante &istante);
+
 // Fonte del tempo iniettabile: il dominio non legge mai l'orologio di sistema.
 class Orologio
 {
 public:
     virtual ~Orologio() = default;
 
-    // Data locale di oggi: il giorno cambia a mezzanotte.
-    virtual Data oggi() const = 0;
+    virtual Istante adesso() const = 0;
+
+    // Giornata in corso: non sempre è la data del calendario, vedi giornataDi().
+    Data oggi() const { return giornataDi(adesso()); }
     // Ora locale, da 0 a 23.
-    virtual int ora() const = 0;
+    int ora() const { return adesso().ora; }
 };
 
 // Orologio regolato a mano, per le prove.
 class OrologioManuale final : public Orologio
 {
 public:
-    OrologioManuale(Data oggi, int ora) : m_oggi(oggi), m_ora(ora) {}
+    OrologioManuale(Data data, int ora) { imposta(data, ora); }
 
-    Data oggi() const override { return m_oggi; }
-    int ora() const override { return m_ora; }
-    void imposta(Data oggi, int ora) { m_oggi = oggi; m_ora = ora; }
+    Istante adesso() const override { return m_adesso; }
+    void imposta(Data data, int ora) { m_adesso = {data, ora}; }
 
 private:
-    Data m_oggi;
-    int m_ora;
+    Istante m_adesso;
 };
 
 } // namespace bloom

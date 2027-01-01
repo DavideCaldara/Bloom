@@ -9,6 +9,7 @@
 namespace bloom {
 
 class RepositorioAbitudiniSqlite;
+class RepositorioDiarioSqlite;
 class RepositorioSegniSqlite;
 
 // Archivio su un file SQLite: apre la connessione, attiva le chiavi esterne,
@@ -34,12 +35,14 @@ public:
 
     RepositorioAbitudini &abitudini() override;
     RepositorioSegni &segni() override;
+    RepositorioDiario &diario() override;
     void inTransazione(const std::function<void()> &operazione) override;
 
 private:
     QString m_nomeConnessione;
     std::unique_ptr<RepositorioAbitudiniSqlite> m_abitudini;
     std::unique_ptr<RepositorioSegniSqlite> m_segni;
+    std::unique_ptr<RepositorioDiarioSqlite> m_diario;
 };
 
 } // namespace bloom

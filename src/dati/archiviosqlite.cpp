@@ -47,6 +47,7 @@ ArchivioSqlite::ArchivioSqlite(Chiave, QString nomeConnessione)
     : m_nomeConnessione(std::move(nomeConnessione))
     , m_abitudini(std::make_unique<RepositorioAbitudiniSqlite>(connessione(m_nomeConnessione)))
     , m_segni(std::make_unique<RepositorioSegniSqlite>(connessione(m_nomeConnessione)))
+    , m_diario(std::make_unique<RepositorioDiarioSqlite>(connessione(m_nomeConnessione)))
 {
 }
 
@@ -55,6 +56,7 @@ ArchivioSqlite::~ArchivioSqlite()
     // I repository tengono copie della connessione: vanno distrutti prima di rimuoverla.
     m_abitudini.reset();
     m_segni.reset();
+    m_diario.reset();
     {
         QSqlDatabase db = connessione(m_nomeConnessione);
         db.close();
@@ -70,6 +72,11 @@ RepositorioAbitudini &ArchivioSqlite::abitudini()
 RepositorioSegni &ArchivioSqlite::segni()
 {
     return *m_segni;
+}
+
+RepositorioDiario &ArchivioSqlite::diario()
+{
+    return *m_diario;
 }
 
 void ArchivioSqlite::inTransazione(const std::function<void()> &operazione)

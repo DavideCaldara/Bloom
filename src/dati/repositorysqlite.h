@@ -34,4 +34,18 @@ private:
     QSqlDatabase m_db;
 };
 
+class RepositorioDiarioSqlite final : public RepositorioDiario
+{
+public:
+    explicit RepositorioDiarioSqlite(const QSqlDatabase &db) : m_db(db) {}
+
+    std::optional<PaginaDiario> delGiorno(const Data &data) override;
+    std::vector<PaginaDiario> primaDi(const Data &data) override;
+    void salva(const PaginaDiario &pagina) override;
+    void rimuovi(const Data &data) override;
+
+private:
+    QSqlDatabase m_db;
+};
+
 } // namespace bloom

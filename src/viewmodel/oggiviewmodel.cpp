@@ -2,9 +2,7 @@
 
 #include "dominio/orologio.h"
 #include "servizi/serviziosegni.h"
-
-#include <QDate>
-#include <QLocale>
+#include "viewmodel/formatodata.h"
 
 #include <chrono>
 #include <exception>
@@ -35,7 +33,7 @@ QString OggiViewModel::saluto() const
 
 QString OggiViewModel::data() const
 {
-    return QLocale().toString(QDate(m_giorno.anno(), m_giorno.mese(), m_giorno.giorno()), QStringLiteral("dddd d MMMM"));
+    return dataEstesa(m_giorno);
 }
 
 QString OggiViewModel::frase() const
@@ -49,7 +47,7 @@ QString OggiViewModel::frase() const
     return tr("Che bella giornata di cura.");
 }
 
-// Il segno va al giorno mostrato, anche se nel frattempo è passata la mezzanotte.
+// Il segno va al giorno mostrato, anche se nel frattempo è cominciata la giornata nuova.
 void OggiViewModel::tocca(qint64 id)
 {
     esegui([&] { m_servizio.tocca(id, m_giorno); });

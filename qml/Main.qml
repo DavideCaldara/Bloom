@@ -12,8 +12,37 @@ ApplicationWindow {
 
     required property OggiViewModel oggi
     required property AbitudiniViewModel abitudini
+    required property DiarioViewModel diario
 
     property int sezione: 0
+    property bool chiusuraRifiutata: false
+
+    // La pagina di diario resta aperta finché il suo testo non è salvato.
+    function chiudiPagina(): void {
+        if (diario.passata.salva())
+            pila.pop()
+    }
+
+    onSezioneChanged: diario.aggiornaGiorno()
+
+    // Se il diario non si salva, la prima volta la finestra resta aperta e lo mostra.
+    onClosing: chiusura => {
+        if (diario.salvaTutto() || chiusuraRifiutata)
+            return
+        chiusuraRifiutata = true
+        chiusura.accepted = false
+        if (pila.depth === 1)
+            sezione = 1
+    }
+
+    // Fuori dal diario nessuno sta scrivendo: la sua pagina segue la giornata mostrata in Oggi.
+    Connections {
+        target: finestra.oggi
+        function onCambiato(): void {
+            if (finestra.sezione !== 1)
+                finestra.diario.aggiornaGiorno()
+        }
+    }
 
     width: 412
     height: 860
@@ -41,10 +70,17 @@ ApplicationWindow {
             PaginaOggi {
                 oggi: finestra.oggi
                 abitudini: finestra.abitudini
+                paginaDiario: finestra.diario.oggi
                 onGestioneRichiesta: pila.push(gestioneAbitudini)
                 onDiarioRichiesto: finestra.sezione = 1
             }
-            PaginaDiario { }
+            PaginaDiario {
+                diario: finestra.diario
+                onPassateRichieste: {
+                    finestra.diario.aggiornaGiorno()
+                    pila.push(paginePassate)
+                }
+            }
             PaginaAndamento { }
         }
     }
@@ -54,7 +90,26 @@ ApplicationWindow {
 
         PaginaAbitudini {
             abitudini: finestra.abitudini
-            onIndietro: pila.pop()
+            onIndietro: finestra.chiudiPagina()
+        }
+    }
+
+    Component {
+        id: paginePassate
+
+        PaginePassate {
+            diario: finestra.diario
+            onIndietro: finestra.chiudiPagina()
+            onPaginaAperta: pila.push(paginaPassata)
+        }
+    }
+
+    Component {
+        id: paginaPassata
+
+        PaginaPassata {
+            diario: finestra.diario
+            onIndietro: finestra.chiudiPagina()
         }
     }
 
@@ -71,7 +126,7 @@ ApplicationWindow {
         enabled: pila.depth > 1 || finestra.sezione !== 0
         onActivated: {
             if (pila.depth > 1)
-                pila.pop()
+                finestra.chiudiPagina()
             else
                 finestra.sezione = 0
         }
