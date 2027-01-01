@@ -4,7 +4,7 @@ Bloom è un'app Android personale per abitudini quotidiane e diario. Stack: C++2
 
 ## Fonte di verità
 - `documentazione/specifica.md` contiene requisiti, regole, schema e tappe. Rileggi le sezioni pertinenti prima di ogni lavoro; in caso di conflitto vale la specifica.
-- I punti segnati con (P) sono proposte: chiedi conferma prima di basarci codice.
+- Se un requisito manca o è ambiguo, chiedi conferma invece di inventare.
 
 ## Come lavorare
 - Una tappa per volta, su un ramo dedicato, mai direttamente su `main`.

@@ -1,6 +1,6 @@
 # Specifica di Bloom
 
-Stato: **bozza da approvare**. I punti segnati con (P) sono proposte non ancora confermate.
+Stato: **approvata il 1 gennaio 2027**.
 
 ## 1. Obiettivo
 
@@ -10,7 +10,7 @@ L'app non deve far sentire in colpa: nessuna serie consecutiva da perdere, nient
 
 ## 2. Contenuto della prima versione
 
-Compreso: abitudini personalizzabili, diario con umore, andamento mensile, calendario per abitudine, crescita di Bloom, backup e ripristino su file (P).
+Compreso: abitudini personalizzabili, diario con umore, andamento mensile, calendario per abitudine, crescita di Bloom, backup e ripristino su file.
 
 L'app parte senza abitudini: le crea chi la usa, da zero. Nel codice non ci sono abitudini predefinite.
 
@@ -20,34 +20,32 @@ Rimandato: ricordi del diario, correlazioni con l'umore, note sul perché un'abi
 
 ## 3. Schermate
 
-Navigazione in basso con tre voci: Oggi, Diario, Andamento. Le impostazioni si aprono da un'icona in Oggi (P).
+Navigazione in basso con tre voci: Oggi, Diario, Andamento. Le impostazioni si aprono da un'icona in Oggi.
 
 ### Oggi
 - Saluto secondo l'ora, data, Bloom con una frase breve.
 - Una riga per ogni abitudine attiva, con cerchio vuoto, mezzo o pieno.
-- Un tocco alterna fatto e non segnato; una pressione lunga apre tutti gli stati disponibili (P).
-- Senza abitudini, un invito calmo ad aggiungere la prima (P).
+- Un tocco alterna fatto e non segnato; una pressione lunga apre tutti gli stati disponibili.
+- Senza abitudini, un invito calmo ad aggiungere la prima.
 - Invito ad aprire la pagina di diario del giorno.
 - Gestione delle abitudini: aggiungere, rinominare, riordinare, archiviare e ripristinare.
 
 ### Diario
 - Umore facoltativo: Pesante, Così così, Serena.
 - Campo di testo a tutta pagina, senza limite di lunghezza.
-- Pulsante «Salva pagina», più salvataggio automatico dopo una breve pausa nella scrittura e quando l'app va in secondo piano (P).
+- Pulsante «Salva pagina», più salvataggio automatico dopo una breve pausa nella scrittura e quando l'app va in secondo piano.
 - «Pagine passate»: elenco dalla più recente; ogni pagina si può riaprire e modificare.
 
 ### Andamento
 - Mese a mosaico, settimana da lunedì, con passaggio ai mesi precedenti.
 - Frase sulla costanza e stadio raggiunto da Bloom.
 - Collegamento al calendario per abitudine: si sceglie l'abitudine e si vedono i giorni fatti (pieno), al minimo (mezzo) e non segnati (chiaro), con il totale del mese. Il totale comprende i giorni al minimo.
-- Toccando un giorno passato si possono correggere i segni (P).
+- Toccando un giorno passato si possono correggere i segni.
 
 ### Impostazioni
 - Esporta backup, ripristina backup, versione e novità.
 
 ## 4. Regole di calcolo
-
-Tutte le regole di questa sezione sono proposte (P).
 
 | Regola | Definizione |
 | --- | --- |
@@ -91,7 +89,7 @@ QML → ViewModel → Servizi → Dominio → Repository (interfacce) → SQLite
 - Nessuna logica di calcolo in QML.
 - Nessuna chiamata di rete.
 - Android 9 o successivo, `arm64-v8a`, target API 36. Build desktop Windows per sviluppo e prove.
-- Pacchetto `it.personale.bloom` (P). Non si cambia dopo la prima installazione.
+- Pacchetto `it.personale.bloom`. Non si cambia dopo la prima installazione.
 - Struttura, migrazioni, backup e workflow si adattano da AppBilancio, dello stesso autore.
 
 ## 7. Design
@@ -128,7 +126,7 @@ Disegno di riferimento della piantina: [bloom.svg](bloom.svg). Gli altri stadi s
 
 ## 9. Prove e release
 
-Come in AppBilancio non ci sono test automatici (P): ogni tappa si prova a mano sul desktop e poi sul telefono. `--prova-calcoli` controlla le regole della sezione 4 su dati inventati, `--database` usa un file di prova.
+Come in AppBilancio non ci sono test automatici: ogni tappa si prova a mano sul desktop e poi sul telefono. `--prova-calcoli` controlla le regole della sezione 4 su dati inventati, `--database` usa un file di prova.
 
 La release parte solo con un tag `vX.Y.Z` (o `vX.Y.Z-provaN`) uguale a `VERSION` in `CMakeLists.txt`. GitHub Actions compila, firma e pubblica l'APK. Il tag si invia solo dopo conferma.
 
