@@ -30,6 +30,10 @@ struct RiepilogoGiorno
 RiepilogoGiorno riepilogo(const Data &giorno, const std::vector<Abitudine> &abitudini,
                           const std::vector<Segno> &segni, bool conPagina);
 
+// Quanti giorni di cura ci sono: un giorno con segni e pagina conta una volta sola.
+// I due elenchi sono in ordine di data e senza doppioni.
+int contaGiorniDiCura(const std::vector<Data> &segnati, const std::vector<Data> &conPagina);
+
 // Giorni guardati dalla costanza, oggi compreso.
 inline constexpr int giorniCostanza = 7;
 

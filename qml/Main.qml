@@ -14,6 +14,7 @@ ApplicationWindow {
     required property AbitudiniViewModel abitudini
     required property DiarioViewModel diario
     required property AndamentoViewModel andamento
+    required property BloomViewModel bloom
 
     property int sezione: 0
     property bool chiusuraRifiutata: false
@@ -72,6 +73,7 @@ ApplicationWindow {
                 oggi: finestra.oggi
                 abitudini: finestra.abitudini
                 paginaDiario: finestra.diario.oggi
+                bloom: finestra.bloom
                 onGestioneRichiesta: pila.push(gestioneAbitudini)
                 onDiarioRichiesto: finestra.sezione = 1
             }
@@ -84,6 +86,7 @@ ApplicationWindow {
             }
             PaginaAndamento {
                 andamento: finestra.andamento
+                bloom: finestra.bloom
                 onCalendarioRichiesto: pila.push(calendarioAbitudine)
             }
         }

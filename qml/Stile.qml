@@ -19,6 +19,10 @@ QtObject {
     readonly property color mosaicoIntenso: "#478167"
     readonly property color testoSuIntenso: "#FFFFFF"
 
+    // Fiori di Bloom.
+    readonly property color petalo: "#F2C3AE"
+    readonly property color cuoreFiore: "#F3DC9A"
+
     readonly property string carattere: "Nunito"
     readonly property int testoTitolo: 28
     readonly property int testoGrande: 17

@@ -30,6 +30,9 @@ Navigazione in basso con tre voci: Oggi, Diario, Andamento. Le impostazioni si a
 - Invito ad aprire la pagina di diario del giorno: porta alla sezione Diario. Se la pagina è già scritta, invita a rileggerla.
 - Gestione delle abitudini: aggiungere, rinominare, riordinare, archiviare e ripristinare. Dopo la creazione si modificano nome e descrizione del minimo, non il tipo, che cambierebbe il senso dello storico. I nomi doppi sono ammessi. Un'abitudine nuova o ripristinata va in fondo all'elenco.
 - L'icona delle impostazioni compare dalla tappa 6.
+- Quando Bloom passa a un nuovo stadio, il disegno nuovo sfuma sul vecchio con una lieve crescita, in circa un secondo. Non ci sono altre animazioni di Bloom, nemmeno al tocco.
+- Il passaggio si vede in Oggi, una volta sola: se avviene altrove, al ritorno in Oggi. Se si saltano più stadi si vede solo il passaggio all'ultimo. Se l'app si chiude prima, alla riapertura Bloom è già cresciuta, senza animazione.
+- La frase della crescita sostituisce quella del giorno finché non si esce da Oggi o non si tocca un'abitudine.
 
 | Quando | Testo |
 | --- | --- |
@@ -40,6 +43,9 @@ Navigazione in basso con tre voci: Oggi, Diario, Andamento. Le impostazioni si a
 | Nessun segno oggi | Sono qui, senza fretta. |
 | Almeno un segno | Un po' di cura c'è già. |
 | Tutte segnate, anche al minimo | Che bella giornata di cura. |
+| Bloom è cresciuta | Guarda, sono cresciuta un po'. |
+| Bloom arriva a 30 passi | Guarda, è spuntato un fiore. |
+| Bloom arriva a 60 passi | Guarda, sono tutta in fiore. |
 | Invito senza abitudini | Qui c'è spazio per le tue piccole cose. Quando vuoi, aggiungi la prima. |
 | Invito al diario | Vuoi scrivere due righe su oggi? |
 | Invito al diario, a pagina già scritta | Rileggi la tua pagina di oggi |
@@ -66,7 +72,7 @@ Navigazione in basso con tre voci: Oggi, Diario, Andamento. Le impostazioni si a
 ### Andamento
 - Mese a mosaico, settimana da lunedì, con passaggio ai mesi precedenti fino a quello del primo utilizzo, e in avanti fino al mese in corso. Sotto, una riga discreta con la legenda dei colori.
 - I giorni futuri sono molto tenui e non si toccano. Quelli prima del primo utilizzo hanno solo il numero, senza casella, e non si modificano. Le caselle fuori dal mese sono vuote.
-- Frase sulla costanza (testi qui sotto). Lo stadio raggiunto da Bloom compare dalla tappa 5.
+- Frase sulla costanza (testi qui sotto). Accanto, il disegno di Bloom e il nome dello stadio raggiunto. Non si mostrano il numero di passi né quanto manca allo stadio successivo.
 - Toccando oggi o un giorno passato si apre una finestra con le abitudini attive quel giorno, da segnare con gli stessi tocchi di Oggi. Non c'è un collegamento alla pagina di diario.
 - Calendario per abitudine: si sceglie l'abitudine da un elenco, con quelle archiviate in fondo, e si vedono i giorni fatti (pieno), al minimo (mezzo) e non segnati (chiaro), con il totale del mese. Il totale comprende i giorni al minimo. Mosaico e calendario mostrano lo stesso mese.
 - Toccando un giorno del calendario si sceglie lo stato di quella sola abitudine. I giorni in cui non era attiva hanno solo il numero e non si modificano; un segno del giorno dell'archiviazione si vede e conta nel totale, ma non si modifica.
@@ -80,6 +86,7 @@ Navigazione in basso con tre voci: Oggi, Diario, Andamento. Le impostazioni si a
 | Un giorno solo | Ti sei preso cura di te in uno degli ultimi 7 giorni. |
 | Tutti i giorni | Ti sei preso cura di te in tutti gli ultimi 7 giorni. |
 | Prima settimana | Come sopra, con «dei primi 3 giorni» o «tutti i primi 3 giorni» |
+| Stadio di Bloom | Bloom: Prime foglie |
 | Legenda | Un po' di cura, Tanta cura |
 | Giorno senza abitudini attive | Quel giorno non c'erano abitudini attive. |
 | Totale del mese | Giorni segnati nel mese: 12, di cui al minimo: 5 |
@@ -103,8 +110,8 @@ Navigazione in basso con tre voci: Oggi, Diario, Andamento. Le impostazioni si a
 | Primo utilizzo | La data più vecchia tra creazione delle abitudini, segni e pagine di diario. Si ricava, non si memorizza |
 | Punteggio del giorno | Somma dei segni (`fatto` = 1, `minimo` = 0,5) divisa per le abitudini attive; senza abitudini attive vale 0 |
 | Colore del mosaico | Neutro: nessuna cura. Chiaro: punteggio fino a 1/3, o solo diario. Medio: oltre 1/3 e fino a 2/3. Intenso: oltre 2/3 |
-| Passi di Bloom | Numero totale di giorni di cura, senza scendere mai sotto il massimo già raggiunto |
-| Stadi di Bloom | Nuovo stadio a 1, 3, 7, 14, 30 e 60 passi. Il fiore compare a 30 |
+| Passi di Bloom | Numero totale di giorni di cura, senza scendere mai sotto il massimo già raggiunto. Il massimo si salva subito: togliere un segno appena messo non toglie il passo |
+| Stadi di Bloom | Sette: Seme all'inizio, Germoglio a 1 passo, Prime foglie a 3, Foglie nuove a 7, Piantina a 14, In fiore a 30, In piena fioritura a 60 |
 | Cambio di giorno | Alle 3 di notte, ora locale, in tutta l'app: prima delle 3 la giornata è ancora quella di ieri. I giorni passati si possono modificare, quelli futuri no |
 
 Archiviare un'abitudine la toglie da Oggi e conserva lo storico.
@@ -118,7 +125,7 @@ SQLite nella cartella privata dell'app. Date come testo `AAAA-MM-GG`, locali e s
 | `abitudini` | `id`, `nome`, `tipo` (`da_fare`, `da_evitare`), `descrizione_minimo`, `ordine`, `creata_il`, `archiviata_il` | `nome` non vuoto |
 | `segni` | `abitudine_id`, `data`, `stato` (`fatto`, `minimo`) | Chiave `abitudine_id` + `data` |
 | `pagine_diario` | `data`, `umore` (`pesante`, `cosi_cosi`, `serena` per Sereno, o nullo), `testo`, `aggiornata_il` | Chiave `data` |
-| `stato_bloom` | `passi_massimi` | Una sola riga. Creata dalla prima migrazione, usata dalla tappa 5 |
+| `stato_bloom` | `passi_massimi` | Una sola riga. Creata dalla prima migrazione, usata dalla tappa 5. Chi usava già l'app parte dai passi ricavati dallo storico |
 
 Un giorno non segnato non ha righe in `segni`. Punteggio, costanza e colori si calcolano, non si memorizzano.
 
@@ -152,13 +159,14 @@ Atmosfera calma: un solo accento verde, riquadri grandi e arrotondati, una picco
 | Voce di navigazione attiva | `#CBDFD5` |
 | Mosaico chiaro, medio, intenso | `#BFE0C8`, `#7DB496`, `#478167` |
 | Numero del giorno su intenso | `#FFFFFF` |
+| Petali e centro dei fiori di Bloom | `#F2C3AE`, `#F3DC9A` |
 | Umore Pesante, Così così, Sereno | `#D9DEEA`, `#E4E8DC`, `#CFE6D6` |
 
 Font Nunito, incluso nell'app. Titoli 28 px, testo 15–17 px, aree da toccare alte almeno 44 px. Il tema scuro si definisce nella tappa 7.
 
 Il mosaico sta direttamente sullo sfondo, senza riquadro. Sugli schermi stretti i suoi margini laterali si riducono, così ogni giorno resta un'area di almeno 44 px.
 
-Disegno di riferimento della piantina: [bloom.svg](bloom.svg). Gli altri stadi si disegnano nella tappa 5.
+Disegno di riferimento della piantina: [bloom.svg](bloom.svg), che è lo stadio Piantina. Gli altri stadi riprendono le stesse forme: prima più piccola e con meno foglie, poi con un fiore e infine con tre. Bloom sorride in tutti gli stadi. Icona e schermata di avvio non cambiano con lo stadio.
 
 ## 8. Tappe
 
@@ -175,7 +183,7 @@ Disegno di riferimento della piantina: [bloom.svg](bloom.svg). Gli altri stadi s
 
 ## 9. Prove e release
 
-Come in AppBilancio non ci sono test automatici: ogni tappa si prova a mano sul desktop e poi sul telefono. `--prova-calcoli` controlla le regole della sezione 4 su dati inventati, `--database` usa un file di prova, `--adesso AAAA-MM-GGThh:mm` fa partire l'orologio da un altro istante.
+Come in AppBilancio non ci sono test automatici: ogni tappa si prova a mano sul desktop e poi sul telefono. `--prova-calcoli` controlla le regole della sezione 4 su dati inventati, `--database` usa un file di prova, `--adesso AAAA-MM-GGThh:mm` fa partire l'orologio da un altro istante, `--simula-giorni N` riempie un database nuovo, indicato con `--database`, con N giorni di cura inventati fino a ieri.
 
 La release parte solo con un tag `vX.Y.Z` (o `vX.Y.Z-provaN`) uguale a `VERSION` in `CMakeLists.txt`. GitHub Actions compila, firma e pubblica l'APK. Il tag si invia solo dopo conferma.
 

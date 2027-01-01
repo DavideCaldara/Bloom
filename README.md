@@ -139,6 +139,40 @@ Chiudi e riapri a febbraio:
 
 Sul telefono, in più: i giorni si toccano bene con il dito e il gesto «indietro» chiude prima la finestra degli stati, poi quella del giorno.
 
+## Provare la tappa 5
+
+Con lo stesso percorso di Qt. `--simula-giorni N` riempie un database nuovo con un'abitudine inventata, segnata per N giorni fino a ieri: basta un tocco per arrivare al giorno dopo. Il file non deve esistere ancora, altrimenti compare una finestra di errore; per riaprire lo stesso database togli `--simula-giorni`.
+
+```powershell
+.\build\desktop\bloom.exe --database "$env:TEMP\bloom-stadi-0.db" --simula-giorni 0
+```
+
+1. Bloom è un seme che sorride. In Andamento, accanto alla frase, c'è «Bloom: Seme».
+2. In Oggi tocca l'abitudine: il germoglio sfuma sul seme in circa un secondo e la frase è «Guarda, sono cresciuta un po'.».
+3. Tocca di nuovo per togliere il segno: torna la frase del giorno, ma Bloom resta un germoglio.
+4. Chiudi e riapri senza `--simula-giorni`: Bloom è ancora un germoglio, senza animazione.
+
+Ripeti con gli altri stadi, cambiando il numero sia nel nome del file sia dopo `--simula-giorni`:
+
+| Giorni simulati | All'apertura | Dopo il tocco |
+| --- | --- | --- |
+| 2 | Germoglio | Prime foglie |
+| 6 | Prime foglie | Foglie nuove |
+| 13 | Foglie nuove | Piantina |
+| 29 | Piantina | In fiore, «Guarda, è spuntato un fiore.» |
+| 59 | In fiore | In piena fioritura, «Guarda, sono tutta in fiore.» |
+
+Poi la crescita che avviene fuori da Oggi:
+
+```powershell
+.\build\desktop\bloom.exe --database "$env:TEMP\bloom-stadi-diario.db" --simula-giorni 29
+```
+
+5. Apri Diario senza segnare l'abitudine e scegli un umore. Vai in Andamento: c'è già «Bloom: In fiore».
+6. Torna a Oggi: il fiore spunta adesso. Passa a un'altra sezione e torna: l'animazione non si ripete e c'è la frase del giorno.
+
+Sul telefono, in più: l'animazione è fluida e, se usavi già l'app, Bloom si apre allo stadio dei giorni già segnati, senza animazione.
+
 ## Regole di calcolo
 
 Le regole di calcolo si controllano su dati inventati, in memoria; ogni riga deve iniziare con `ok`:

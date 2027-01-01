@@ -4,11 +4,12 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
-// Andamento: costanza, mosaico del mese e accesso al calendario di ogni abitudine.
+// Andamento: costanza, stadio di Bloom, mosaico del mese e accesso al calendario di ogni abitudine.
 Page {
     id: pagina
 
     required property AndamentoViewModel andamento
+    required property BloomViewModel bloom
     signal calendarioRichiesto()
 
     title: qsTr("Andamento")
@@ -50,11 +51,33 @@ Page {
                 Layout.leftMargin: Stile.margine
                 Layout.rightMargin: Stile.margine
 
-                contentItem: Label {
-                    text: pagina.andamento.frase
-                    color: Stile.testo
-                    font.pixelSize: Stile.testoGrande
-                    wrapMode: Text.Wrap
+                contentItem: RowLayout {
+                    spacing: 16
+
+                    Piantina {
+                        Layout.preferredWidth: 80
+                        Layout.preferredHeight: 85
+                        stadio: pagina.bloom.stadio
+                        nomeStadio: pagina.bloom.nome
+                    }
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: 4
+
+                        Label {
+                            Layout.fillWidth: true
+                            text: pagina.andamento.frase
+                            color: Stile.testo
+                            font.pixelSize: Stile.testoGrande
+                            wrapMode: Text.Wrap
+                        }
+                        Label {
+                            Layout.fillWidth: true
+                            text: qsTr("Bloom: %1").arg(pagina.bloom.nome)
+                            color: Stile.testoSecondario
+                            wrapMode: Text.Wrap
+                        }
+                    }
                 }
             }
 

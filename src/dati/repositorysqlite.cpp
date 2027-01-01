@@ -136,6 +136,19 @@ std::vector<Segno> RepositorioSegniSqlite::traDate(const Data &inizio, const Dat
     return segni;
 }
 
+std::vector<Data> RepositorioSegniSqlite::giorniSegnati(const Data &inizio, const Data &fine)
+{
+    QSqlQuery q = sql::prepara(m_db, QStringLiteral(
+        "SELECT DISTINCT data FROM segni WHERE data BETWEEN ? AND ? ORDER BY data"));
+    q.addBindValue(sql::testo(inizio.iso()));
+    q.addBindValue(sql::testo(fine.iso()));
+    sql::esegui(q);
+    std::vector<Data> giorni;
+    while (q.next())
+        giorni.push_back(sql::data(q.value(0)));
+    return giorni;
+}
+
 std::optional<Data> RepositorioSegniSqlite::primaData()
 {
     return dataPiuVecchia(m_db, QStringLiteral("SELECT MIN(data) FROM segni"));
@@ -194,17 +207,22 @@ std::vector<PaginaDiario> RepositorioDiarioSqlite::primaDi(const Data &data)
     return pagine;
 }
 
+// Si usa a ogni segno su tutto lo storico: l'inizio del testo basta quasi sempre a
+// dire che la pagina è valida, e solo negli altri casi si legge per intero.
 std::vector<Data> RepositorioDiarioSqlite::giorniConPagina(const Data &inizio, const Data &fine)
 {
     QSqlQuery q = sql::prepara(m_db, QStringLiteral(
-        "SELECT data, umore, testo, aggiornata_il FROM pagine_diario WHERE data BETWEEN ? AND ? ORDER BY data"));
+        "SELECT data, umore, substr(testo, 1, 40), aggiornata_il FROM pagine_diario"
+        " WHERE data BETWEEN ? AND ? ORDER BY data"));
     q.addBindValue(sql::testo(inizio.iso()));
     q.addBindValue(sql::testo(fine.iso()));
     sql::esegui(q);
     std::vector<Data> giorni;
-    while (q.next())
-        if (const PaginaDiario pagina = leggiPagina(q); pagina.valida())
-            giorni.push_back(pagina.data);
+    while (q.next()) {
+        const PaginaDiario inizioPagina = leggiPagina(q);
+        if (inizioPagina.valida() || delGiorno(inizioPagina.data).value_or(PaginaDiario{}).valida())
+            giorni.push_back(inizioPagina.data);
+    }
     return giorni;
 }
 
@@ -230,6 +248,22 @@ void RepositorioDiarioSqlite::rimuovi(const Data &data)
 {
     QSqlQuery q = sql::prepara(m_db, QStringLiteral("DELETE FROM pagine_diario WHERE data = ?"));
     q.addBindValue(sql::testo(data.iso()));
+    sql::esegui(q);
+}
+
+int RepositorioBloomSqlite::passiMassimi()
+{
+    QSqlQuery q = sql::prepara(m_db, QStringLiteral("SELECT passi_massimi FROM stato_bloom WHERE id = 1"));
+    sql::esegui(q);
+    return q.next() ? q.value(0).toInt() : 0;
+}
+
+void RepositorioBloomSqlite::salvaPassiMassimi(int passi)
+{
+    QSqlQuery q = sql::prepara(m_db, QStringLiteral(
+        "INSERT INTO stato_bloom(id, passi_massimi) VALUES(1, ?)"
+        " ON CONFLICT(id) DO UPDATE SET passi_massimi = excluded.passi_massimi"));
+    q.addBindValue(passi);
     sql::esegui(q);
 }
 

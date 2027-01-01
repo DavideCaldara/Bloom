@@ -35,6 +35,8 @@ add_library(bloom_dominio STATIC
     src/dominio/accoglienza.h
     src/dominio/andamento.cpp
     src/dominio/andamento.h
+    src/dominio/bloom.cpp
+    src/dominio/bloom.h
     src/dominio/data.cpp
     src/dominio/data.h
     src/dominio/diario.cpp
@@ -69,6 +71,8 @@ add_library(bloom_servizi STATIC
     src/servizi/servizioabitudini.h
     src/servizi/servizioandamento.cpp
     src/servizi/servizioandamento.h
+    src/servizi/serviziobloom.cpp
+    src/servizi/serviziobloom.h
     src/servizi/serviziodiario.cpp
     src/servizi/serviziodiario.h
     src/servizi/servizioprovacalcoli.cpp
@@ -86,6 +90,8 @@ qt_add_executable(bloom
     src/viewmodel/abitudiniviewmodel.h
     src/viewmodel/andamentoviewmodel.cpp
     src/viewmodel/andamentoviewmodel.h
+    src/viewmodel/bloomviewmodel.cpp
+    src/viewmodel/bloomviewmodel.h
     src/viewmodel/diarioviewmodel.cpp
     src/viewmodel/diarioviewmodel.h
     src/viewmodel/formatodata.h
@@ -118,6 +124,7 @@ qt_add_qml_module(bloom
         qml/DialogoBase.qml
         qml/DialogoGiorno.qml
         qml/DialogoStato.qml
+        qml/DisegnoBloom.qml
         qml/EditorPagina.qml
         qml/FinestraErrore.qml
         qml/Icona.qml

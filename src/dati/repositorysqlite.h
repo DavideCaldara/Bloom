@@ -27,6 +27,7 @@ public:
 
     std::vector<Segno> delGiorno(const Data &data) override;
     std::vector<Segno> traDate(const Data &inizio, const Data &fine) override;
+    std::vector<Data> giorniSegnati(const Data &inizio, const Data &fine) override;
     std::optional<Data> primaData() override;
     std::optional<StatoSegno> stato(Id abitudineId, const Data &data) override;
     void imposta(const Segno &segno) override;
@@ -47,6 +48,18 @@ public:
     std::optional<Data> primaData() override;
     void salva(const PaginaDiario &pagina) override;
     void rimuovi(const Data &data) override;
+
+private:
+    QSqlDatabase m_db;
+};
+
+class RepositorioBloomSqlite final : public RepositorioBloom
+{
+public:
+    explicit RepositorioBloomSqlite(const QSqlDatabase &db) : m_db(db) {}
+
+    int passiMassimi() override;
+    void salvaPassiMassimi(int passi) override;
 
 private:
     QSqlDatabase m_db;

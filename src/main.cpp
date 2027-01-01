@@ -2,16 +2,19 @@
 #include "dati/orologiosistema.h"
 #include "servizi/servizioabitudini.h"
 #include "servizi/servizioandamento.h"
-#include "servizi/servizioprovacalcoli.h"
+#include "servizi/serviziobloom.h"
 #include "servizi/serviziodiario.h"
+#include "servizi/servizioprovacalcoli.h"
 #include "servizi/serviziosegni.h"
 #include "viewmodel/abitudiniviewmodel.h"
 #include "viewmodel/andamentoviewmodel.h"
+#include "viewmodel/bloomviewmodel.h"
 #include "viewmodel/diarioviewmodel.h"
 #include "viewmodel/oggiviewmodel.h"
 
 #include <QDateTime>
 #include <QDir>
+#include <QFile>
 #include <QFontDatabase>
 #include <QGuiApplication>
 #include <QLocale>
@@ -25,6 +28,8 @@
 #include <cstdio>
 #include <exception>
 #include <memory>
+#include <optional>
+#include <stdexcept>
 #include <string>
 
 #ifdef Q_OS_ANDROID
@@ -122,10 +127,26 @@ int main(int argc, char *argv[])
         orologio = OrologioDiSistema(partenza);
     }
 
+    // «--simula-giorni N» (sviluppo): riempie un database nuovo con N giorni di cura inventati.
+    std::optional<int> giorniDaSimulare;
+    if (const qsizetype indice = argomenti.indexOf(QStringLiteral("--simula-giorni")); indice >= 0) {
+        bool valido = false;
+        giorniDaSimulare = argomenti.value(indice + 1).toInt(&valido);
+        if (!valido || *giorniDaSimulare < 0 || *giorniDaSimulare > 3650) {
+            scrivi("Dopo --simula-giorni serve un numero da 0 a 3650.\n", stderr);
+            return 1;
+        }
+    }
+
     // L'ordine delle dichiarazioni fa distruggere il motore QML per primo.
     std::unique_ptr<ArchivioSqlite> archivio;
     try {
+        // I dati veri non si toccano: servono --database e un file che non esiste ancora.
+        if (giorniDaSimulare && (!argomenti.contains(QStringLiteral("--database")) || QFile::exists(percorsoDatabase)))
+            throw std::runtime_error("--simula-giorni richiede --database con un file che non esiste ancora.");
         archivio = ArchivioSqlite::apri(percorsoDatabase);
+        if (giorniDaSimulare)
+            simulaGiorniDiCura(*archivio, orologio.oggi(), *giorniDaSimulare);
     } catch (const std::exception &errore) {
         // Senza database l'app non può funzionare: mostra solo il motivo.
         const QString messaggio = QString::fromUtf8(errore.what());
@@ -141,14 +162,18 @@ int main(int argc, char *argv[])
     ServizioSegni servizioSegni(*archivio, orologio);
     ServizioDiario servizioDiario(*archivio, orologio);
     ServizioAndamento servizioAndamento(*archivio, orologio);
+    ServizioBloom servizioBloom(*archivio, orologio);
     AbitudiniViewModel abitudini(servizioAbitudini);
     OggiViewModel oggi(servizioSegni, orologio);
     DiarioViewModel diario(servizioDiario, orologio);
     AndamentoViewModel andamento(servizioAndamento, servizioSegni, orologio);
+    BloomViewModel piantina(servizioBloom);
     QObject::connect(&abitudini, &AbitudiniViewModel::abitudiniCambiate, &oggi, &OggiViewModel::aggiorna);
     // Oggi avvisa per segni, abitudini e cambio di giornata; il diario per le sue pagine.
     QObject::connect(&oggi, &OggiViewModel::cambiato, &andamento, &AndamentoViewModel::aggiorna);
     QObject::connect(&diario, &DiarioViewModel::pagineCambiate, &andamento, &AndamentoViewModel::aggiorna);
+    QObject::connect(&oggi, &OggiViewModel::cambiato, &piantina, &BloomViewModel::aggiorna);
+    QObject::connect(&diario, &DiarioViewModel::pagineCambiate, &piantina, &BloomViewModel::aggiorna);
     QObject::connect(&andamento, &AndamentoViewModel::segniCambiati, &oggi, &OggiViewModel::aggiorna);
     // Al ritorno in primo piano il giorno può essere cambiato.
     QObject::connect(&app, &QGuiApplication::applicationStateChanged, &oggi, &OggiViewModel::controllaOrologio);
@@ -164,6 +189,7 @@ int main(int argc, char *argv[])
         {QStringLiteral("abitudini"), QVariant::fromValue(&abitudini)},
         {QStringLiteral("diario"), QVariant::fromValue(&diario)},
         {QStringLiteral("andamento"), QVariant::fromValue(&andamento)},
+        {QStringLiteral("bloom"), QVariant::fromValue(&piantina)},
     });
     motore.loadFromModule("Bloom", "Main");
     nascondiSplashAndroid(motore);

@@ -48,6 +48,7 @@ ArchivioSqlite::ArchivioSqlite(Chiave, QString nomeConnessione)
     , m_abitudini(std::make_unique<RepositorioAbitudiniSqlite>(connessione(m_nomeConnessione)))
     , m_segni(std::make_unique<RepositorioSegniSqlite>(connessione(m_nomeConnessione)))
     , m_diario(std::make_unique<RepositorioDiarioSqlite>(connessione(m_nomeConnessione)))
+    , m_bloom(std::make_unique<RepositorioBloomSqlite>(connessione(m_nomeConnessione)))
 {
 }
 
@@ -57,6 +58,7 @@ ArchivioSqlite::~ArchivioSqlite()
     m_abitudini.reset();
     m_segni.reset();
     m_diario.reset();
+    m_bloom.reset();
     {
         QSqlDatabase db = connessione(m_nomeConnessione);
         db.close();
@@ -77,6 +79,11 @@ RepositorioSegni &ArchivioSqlite::segni()
 RepositorioDiario &ArchivioSqlite::diario()
 {
     return *m_diario;
+}
+
+RepositorioBloom &ArchivioSqlite::bloom()
+{
+    return *m_bloom;
 }
 
 void ArchivioSqlite::inTransazione(const std::function<void()> &operazione)

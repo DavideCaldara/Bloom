@@ -9,6 +9,7 @@
 namespace bloom {
 
 class RepositorioAbitudiniSqlite;
+class RepositorioBloomSqlite;
 class RepositorioDiarioSqlite;
 class RepositorioSegniSqlite;
 
@@ -36,6 +37,7 @@ public:
     RepositorioAbitudini &abitudini() override;
     RepositorioSegni &segni() override;
     RepositorioDiario &diario() override;
+    RepositorioBloom &bloom() override;
     void inTransazione(const std::function<void()> &operazione) override;
 
 private:
@@ -43,6 +45,7 @@ private:
     std::unique_ptr<RepositorioAbitudiniSqlite> m_abitudini;
     std::unique_ptr<RepositorioSegniSqlite> m_segni;
     std::unique_ptr<RepositorioDiarioSqlite> m_diario;
+    std::unique_ptr<RepositorioBloomSqlite> m_bloom;
 };
 
 } // namespace bloom

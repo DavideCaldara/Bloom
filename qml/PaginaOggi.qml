@@ -12,11 +12,24 @@ Page {
     required property OggiViewModel oggi
     required property AbitudiniViewModel abitudini
     required property PaginaDiarioViewModel paginaDiario
+    required property BloomViewModel bloom
+    // Il passaggio di stadio si mostra solo quando Oggi è sullo schermo.
+    readonly property bool crescitaDaMostrare: visible && bloom.cresciuta
     signal gestioneRichiesta()
     signal diarioRichiesto()
 
     title: qsTr("Oggi")
     background: null
+
+    // Rimandato di un giro, per non cambiare Bloom mentre si sta aggiornando.
+    onCrescitaDaMostrareChanged: {
+        if (crescitaDaMostrare)
+            Qt.callLater(bloom.mostraCrescita)
+    }
+    onVisibleChanged: {
+        if (!visible)
+            bloom.togliFrase()
+    }
 
     DialogoAbitudine {
         id: dialogoAbitudine
@@ -25,7 +38,10 @@ Page {
 
     DialogoStato {
         id: dialogoStato
-        onScelto: (abitudineId, stato) => pagina.oggi.imposta(abitudineId, stato)
+        onScelto: (abitudineId, stato) => {
+            pagina.bloom.togliFrase()
+            pagina.oggi.imposta(abitudineId, stato)
+        }
     }
 
     Flickable {
@@ -70,11 +86,14 @@ Page {
 
                     Piantina {
                         Layout.preferredWidth: 112
-                        Layout.preferredHeight: 98
+                        Layout.preferredHeight: 119
+                        animata: true
+                        stadio: pagina.bloom.stadioVisto
+                        nomeStadio: pagina.bloom.nome
                     }
                     Label {
                         Layout.fillWidth: true
-                        text: pagina.oggi.frase
+                        text: pagina.bloom.frase || pagina.oggi.frase
                         color: Stile.testo
                         font.pixelSize: Stile.testoGrande
                         wrapMode: Text.Wrap
@@ -131,7 +150,10 @@ Page {
                 delegate: RigaAbitudine {
                     id: riga
                     Layout.fillWidth: true
-                    onClicked: pagina.oggi.tocca(abitudineId)
+                    onClicked: {
+                        pagina.bloom.togliFrase()
+                        pagina.oggi.tocca(abitudineId)
+                    }
                     onPressAndHold: dialogoStato.apri(riga)
                 }
             }

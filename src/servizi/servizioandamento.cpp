@@ -34,11 +34,8 @@ Costanza ServizioAndamento::costanza()
     if (risultato.totale == 0)
         return risultato;
     const Data inizio = oggi.piuGiorni(1 - risultato.totale);
-    std::vector<Data> giorni = m_archivio.diario().giorniConPagina(inizio, oggi);
-    for (const Segno &segno : m_archivio.segni().traDate(inizio, oggi))
-        if (!contiene(giorni, segno.data))
-            giorni.push_back(segno.data);
-    risultato.giorniDiCura = static_cast<int>(giorni.size());
+    risultato.giorniDiCura = contaGiorniDiCura(m_archivio.segni().giorniSegnati(inizio, oggi),
+                                               m_archivio.diario().giorniConPagina(inizio, oggi));
     return risultato;
 }
 

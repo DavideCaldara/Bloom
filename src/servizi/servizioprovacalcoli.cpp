@@ -3,6 +3,7 @@
 #include "dominio/accoglienza.h"
 #include "servizi/servizioabitudini.h"
 #include "servizi/servizioandamento.h"
+#include "servizi/serviziobloom.h"
 #include "servizi/serviziodiario.h"
 #include "servizi/serviziosegni.h"
 
@@ -131,6 +132,20 @@ std::string riga(const std::optional<CalendarioAbitudine> &calendario)
     return risultato + " " + std::to_string(calendario->totale) + "/" + std::to_string(calendario->minimi);
 }
 
+std::string nome(Stadio stadio)
+{
+    switch (stadio) {
+    case Stadio::Seme: return "seme";
+    case Stadio::Germoglio: return "germoglio";
+    case Stadio::PrimeFoglie: return "prime foglie";
+    case Stadio::FoglieNuove: return "foglie nuove";
+    case Stadio::Piantina: return "piantina";
+    case Stadio::InFiore: return "in fiore";
+    case Stadio::PienaFioritura: break;
+    }
+    return "piena fioritura";
+}
+
 std::string riga(const Costanza &costanza)
 {
     return std::to_string(costanza.giorniDiCura) + " di " + std::to_string(costanza.totale);
@@ -224,6 +239,91 @@ void provaAndamento(Resoconto &r, Archivio &archivio)
     diario.salva(aprile(1), std::nullopt, "prima");
     r.controlla("Corretti 5 e 12, pagina il 1°", riga(andamento.mosaico(aprile(1))),
                 "CNNCNMMIICNCCCCMCNIM>>>>>>>>>>");
+}
+
+// Un giorno di cura alla volta, da maggio 2024, fino a vedere tutti gli stadi.
+void provaCrescita(Resoconto &r, Archivio &archivio)
+{
+    const Data inizio = *Data::crea(2024, 5, 1);
+    OrologioManuale orologio(inizio, 9);
+    ServizioAbitudini abitudini(archivio, orologio);
+    ServizioSegni segni(archivio, orologio);
+    ServizioDiario diario(archivio, orologio);
+    ServizioBloom bloom(archivio, orologio);
+
+    r.sezione("Stadi di Bloom, 60 giorni inventati");
+    r.controlla("App mai usata", nome(bloom.stadio()), "seme");
+    abitudini.aggiungi("Uno", TipoAbitudine::DaFare, "poco");
+    abitudini.aggiungi("Due", TipoAbitudine::DaFare, "");
+    const std::vector<Abitudine> create = abitudini.inUso();
+    if (create.size() != 2) {
+        r.controlla("Numero di abitudini", std::to_string(create.size()), "2");
+        return;
+    }
+    const Id uno = create[0].id;
+    const Id due = create[1].id;
+
+    // A rotazione: due segni, solo il minimo, solo il diario, segno e diario insieme.
+    std::string passaggi;
+    Stadio ultimo = Stadio::Seme;
+    for (int fatti = 1; fatti <= 60; ++fatti) {
+        const Data giorno = inizio.piuGiorni(fatti - 1);
+        orologio.imposta(giorno, 9);
+        if (fatti % 4 == 1)
+            segni.tocca(due, giorno);
+        if (fatti % 4 != 3)
+            segni.imposta(uno, giorno, StatoSegno::Minimo);
+        if (fatti % 4 == 3 || fatti % 4 == 0)
+            diario.salva(giorno, Umore::Serena, "");
+        if (const Stadio stadio = bloom.stadio(); stadio != ultimo) {
+            passaggi += (passaggi.empty() ? "" : ", ") + std::to_string(fatti) + " " + nome(stadio);
+            ultimo = stadio;
+        }
+    }
+    r.controlla("Passaggi", passaggi,
+                "1 germoglio, 3 prime foglie, 7 foglie nuove, 14 piantina, 30 in fiore, 60 piena fioritura");
+    r.controlla("Passi dopo 60 giorni", std::to_string(bloom.passi()), "60");
+
+    r.sezione("Bloom non torna indietro");
+    const Data ultimoGiorno = inizio.piuGiorni(59);
+    for (int fa = 0; fa < 4; ++fa) {
+        const Data giorno = ultimoGiorno.piuGiorni(-fa);
+        segni.imposta(uno, giorno, std::nullopt);
+        segni.imposta(due, giorno, std::nullopt);
+        diario.salva(giorno, std::nullopt, "");
+    }
+    r.controlla("Tolti quattro giorni", std::to_string(bloom.passi()), "60");
+    abitudini.archivia(uno);
+    r.controlla("Archiviata un'abitudine", std::to_string(bloom.passi()), "60");
+    for (int dopo = 1; dopo <= 4; ++dopo) {
+        orologio.imposta(ultimoGiorno.piuGiorni(dopo), 9);
+        segni.tocca(due, ultimoGiorno.piuGiorni(dopo));
+    }
+    r.controlla("Quattro giorni nuovi pareggiano", std::to_string(bloom.passi()), "60");
+    segni.tocca(due, ultimoGiorno);
+    r.controlla("Il giorno dopo ancora fa crescere", std::to_string(bloom.passi()), "61");
+}
+
+// Chi usava l'app prima degli stadi: il massimo è zero e c'è già uno storico.
+void provaStorico(Resoconto &r, Archivio &archivio)
+{
+    const Data oggi = *Data::crea(2024, 6, 20);
+    OrologioManuale orologio(oggi, 9);
+    ServizioDiario diario(archivio, orologio);
+    ServizioBloom bloom(archivio, orologio);
+
+    r.sezione("Bloom con uno storico già presente");
+    simulaGiorniDiCura(archivio, oggi, 29);
+    r.controlla("Massimo prima", std::to_string(archivio.bloom().passiMassimi()), "0");
+    r.controlla("29 giorni fino a ieri", nome(bloom.stadio()), "piantina");
+    r.controlla("Massimo salvato", std::to_string(archivio.bloom().passiMassimi()), "29");
+    orologio.imposta(oggi.piuGiorni(-10), 9);
+    r.controlla("Orologio spostato indietro", std::to_string(bloom.passi()), "29");
+    orologio.imposta(oggi, 9);
+    archivio.diario().salva({oggi.piuGiorni(1), std::nullopt, "domani", ""});
+    r.controlla("Un giorno futuro non conta", std::to_string(bloom.passi()), "29");
+    diario.salva(oggi, std::nullopt, std::string(100, ' ') + "testo dopo molti spazi");
+    r.controlla("Una pagina oggi: il fiore", nome(bloom.stadio()), "in fiore");
 }
 
 } // namespace
@@ -337,6 +437,10 @@ ServizioProvaCalcoli::Esito ServizioProvaCalcoli::esegui()
     // In un archivio a parte: il primo utilizzo dipende da tutto il contenuto.
     const std::unique_ptr<Archivio> archivioAndamento = m_creaArchivioVuoto();
     provaAndamento(r, *archivioAndamento);
+    const std::unique_ptr<Archivio> archivioCrescita = m_creaArchivioVuoto();
+    provaCrescita(r, *archivioCrescita);
+    const std::unique_ptr<Archivio> archivioStorico = m_creaArchivioVuoto();
+    provaStorico(r, *archivioStorico);
 
     return r.concludi();
 }

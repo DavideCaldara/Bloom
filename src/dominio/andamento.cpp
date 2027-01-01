@@ -1,6 +1,7 @@
 #include "dominio/andamento.h"
 
 #include <algorithm>
+#include <iterator>
 
 namespace bloom {
 
@@ -30,6 +31,13 @@ RiepilogoGiorno riepilogo(const Data &giorno, const std::vector<Abitudine> &abit
                 risultato.mezziPunti += segno.stato == StatoSegno::Fatto ? 2 : 1;
     }
     return risultato;
+}
+
+int contaGiorniDiCura(const std::vector<Data> &segnati, const std::vector<Data> &conPagina)
+{
+    std::vector<Data> giorni;
+    std::ranges::set_union(segnati, conPagina, std::back_inserter(giorni));
+    return static_cast<int>(giorni.size());
 }
 
 int totaleCostanza(const std::optional<Data> &primoUtilizzo, const Data &oggi)
