@@ -115,9 +115,8 @@ Page {
                 }
             }
 
-            Button {
+            PulsantePieno {
                 Layout.topMargin: 6
-                highlighted: true
                 text: qsTr("Aggiungi un'abitudine")
                 onClicked: dialogo.apriNuova()
             }

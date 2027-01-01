@@ -139,8 +139,7 @@ ColumnLayout {
             color: editor.paginaDiario.errore.length > 0 ? Stile.testo : Stile.testoSecondario
             wrapMode: Text.Wrap
         }
-        Button {
-            highlighted: true
+        PulsantePieno {
             text: qsTr("Salva pagina")
             onClicked: {
                 // Lascia il campo, così la tastiera si chiude.

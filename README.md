@@ -219,6 +219,36 @@ Solo a questo punto disinstalla, reinstalla e ripristina il backup: abitudini, s
 
 In più: esporta una seconda volta scegliendo lo stesso file, se il selettore lo permette, e controlla che si possa ancora ripristinare; dopo «Chiudi Bloom» l'app si chiude davvero; il gesto «indietro» chiude la conferma e poi le pagine aperte.
 
+## Provare la tappa 7
+
+Con lo stesso percorso di Qt e un database di prova nuovo. Senza `--tema` l'app segue il tema di Windows; `--tema chiaro` o `--tema scuro` lo forza per quella esecuzione.
+
+```powershell
+.\build\desktop\bloom.exe --database "$env:TEMP\bloom-tema.db" --simula-giorni 29 --tema scuro
+```
+
+1. Oggi è scuro, con l'accento verde acqua. Bloom ha gli stessi colori di prima e il sorriso si vede bene.
+2. Tocca l'abitudine: la spunta nel cerchio si legge e spunta il fiore. Apri «Gestisci» e crea un'abitudine con un minimo; in Oggi tienila premuta e scegli «Al minimo».
+3. Nel Diario scrivi una riga inventata e scegli un umore: testo, umori e «Salva pagina» si leggono.
+4. In Andamento i giorni con più cura sono i più luminosi, e la legenda segue lo stesso ordine. Apri un giorno, poi il calendario di un'abitudine.
+5. In Impostazioni guarda l'avviso di «Esporta backup» e apri Novità: in cima c'è la 0.2.0, e in fondo alle impostazioni «Bloom 0.2.0».
+
+Chiudi e riapri lo stesso database con il tema chiaro: cambiano solo i suggerimenti nei campi, come «Nome», un po' più scuri di prima:
+
+```powershell
+.\build\desktop\bloom.exe --database "$env:TEMP\bloom-tema.db" --tema chiaro
+```
+
+Poi senza `--tema`, per il cambio ad app aperta:
+
+```powershell
+.\build\desktop\bloom.exe --database "$env:TEMP\bloom-tema.db"
+```
+
+6. Nel Diario scrivi una parola e, senza aspettare «Salvata», cambia la modalità dell'app in Impostazioni di Windows › Personalizzazione › Colori. I colori cambiano subito e il testo resta. Ripeti con una finestra aperta, per esempio «Nuova abitudine». Alla fine rimetti la modalità di prima.
+
+Sul telefono, in più: con il tema scuro l'avvio ha lo sfondo scuro e passa all'app senza lampi; l'icona resta chiara; ora, batteria e comandi in basso si leggono nei due temi, anche cambiando tema dalle impostazioni rapide con Bloom aperta.
+
 ## Regole di calcolo
 
 Le regole di calcolo si controllano su dati inventati, in memoria; ogni riga deve iniziare con `ok`:

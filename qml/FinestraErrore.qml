@@ -16,7 +16,7 @@ ApplicationWindow {
     color: Stile.sfondo
     font.family: Stile.carattere
     font.pixelSize: Stile.testoNormale
-    Material.theme: Material.Light
+    Material.theme: Stile.scuro ? Material.Dark : Material.Light
 
     Riquadro {
         anchors {

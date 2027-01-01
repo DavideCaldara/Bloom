@@ -57,7 +57,7 @@ ApplicationWindow {
     color: Stile.sfondo
     font.family: Stile.carattere
     font.pixelSize: Stile.testoNormale
-    Material.theme: Material.Light
+    Material.theme: Stile.scuro ? Material.Dark : Material.Light
     Material.primary: Stile.accento
     Material.accent: Stile.accento
     Material.background: Stile.sfondo
@@ -167,9 +167,8 @@ ApplicationWindow {
                 color: Stile.testo
                 wrapMode: Text.Wrap
             }
-            Button {
+            PulsantePieno {
                 Layout.alignment: Qt.AlignRight
-                highlighted: true
                 text: qsTr("Chiudi Bloom")
                 onClicked: Qt.quit()
             }

@@ -8,6 +8,7 @@ TextField {
 
     Material.containerStyle: Material.Filled
     font.pixelSize: Stile.testoGrande
+    placeholderTextColor: activeFocus ? Stile.accento : Stile.testoSecondario
 
     background: Rectangle {
         implicitHeight: 56

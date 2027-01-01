@@ -1,11 +1,11 @@
 cmake_minimum_required(VERSION 3.25)
 
 project(Bloom
-    VERSION 0.1.0
+    VERSION 0.2.0
     DESCRIPTION "App personale per abitudini quotidiane e diario"
     LANGUAGES CXX)
 
-# Codice versione di Android ricavato dalla versione: 0.1.0 -> 100, 1.2.3 -> 10203.
+# Codice versione di Android ricavato dalla versione: 0.2.0 -> 200, 1.2.3 -> 10203.
 # Cresce da solo a ogni rilascio, purché MINOR e PATCH restino sotto 100.
 math(EXPR BLOOM_CODICE_VERSIONE
     "${PROJECT_VERSION_MAJOR} * 10000 + ${PROJECT_VERSION_MINOR} * 100 + ${PROJECT_VERSION_PATCH}")
@@ -151,6 +151,7 @@ qt_add_qml_module(bloom
         qml/PaginePassate.qml
         qml/Piantina.qml
         qml/PulsanteIcona.qml
+        qml/PulsantePieno.qml
         qml/RigaAbitudine.qml
         qml/Riquadro.qml
         qml/SceltaUmore.qml

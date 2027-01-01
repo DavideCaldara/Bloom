@@ -108,8 +108,7 @@ Page {
                     Material.foreground: Stile.accento
                     onClicked: avviso.close()
                 }
-                Button {
-                    highlighted: true
+                PulsantePieno {
                     text: qsTr("Scegli dove")
                     onClicked: {
                         avviso.close()
@@ -147,8 +146,7 @@ Page {
                     Material.foreground: Stile.accento
                     onClicked: conferma.close()
                 }
-                Button {
-                    highlighted: true
+                PulsantePieno {
                     text: qsTr("Ripristina")
                     onClicked: {
                         pagina.backup.conferma()

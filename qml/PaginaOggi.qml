@@ -152,8 +152,7 @@ Page {
                         font.pixelSize: Stile.testoGrande
                         wrapMode: Text.Wrap
                     }
-                    Button {
-                        highlighted: true
+                    PulsantePieno {
                         text: qsTr("Aggiungi un'abitudine")
                         onClicked: dialogoAbitudine.apriNuova()
                     }

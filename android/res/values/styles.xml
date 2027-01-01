@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Solo tema chiaro: quello scuro si definisce nella tappa 7. -->
+    <!-- Tema chiaro; quello scuro è in values-night e values-night-v31. -->
     <style name="TemaAvvio" parent="@android:style/Theme.DeviceDefault.Light.NoActionBar">
         <item name="android:windowBackground">@drawable/sfondo_avvio</item>
         <item name="android:windowLightStatusBar">true</item>

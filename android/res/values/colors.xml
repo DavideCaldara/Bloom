@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="sfondo_avvio">#E8F0EC</color>
+    <!-- L'icona resta chiara anche nel tema scuro: questo colore non ha una variante «night». -->
+    <color name="sfondo_icona">#E8F0EC</color>
 </resources>

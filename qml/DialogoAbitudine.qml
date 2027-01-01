@@ -119,8 +119,7 @@ DialogoBase {
                 Material.foreground: Stile.accento
                 onClicked: dialogo.close()
             }
-            Button {
-                highlighted: true
+            PulsantePieno {
                 text: qsTr("Salva")
                 onClicked: dialogo.salva()
             }

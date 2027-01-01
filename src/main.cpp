@@ -139,8 +139,16 @@ int main(int argc, char *argv[])
 
     QLocale::setDefault(QLocale(QLocale::Italian, QLocale::Italy));
     QQuickStyle::setStyle(QStringLiteral("Material"));
-    // Solo tema chiaro: quello scuro si definisce nella tappa 7.
-    QGuiApplication::styleHints()->setColorScheme(Qt::ColorScheme::Light);
+    // «--tema chiaro|scuro» (sviluppo): senza, si segue il tema del telefono.
+    if (const qsizetype indice = argomenti.indexOf(QStringLiteral("--tema")); indice >= 0) {
+        const QString tema = argomenti.value(indice + 1);
+        if (tema != QStringLiteral("chiaro") && tema != QStringLiteral("scuro")) {
+            scrivi("Dopo --tema serve chiaro o scuro.\n", stderr);
+            return 1;
+        }
+        QGuiApplication::styleHints()->setColorScheme(
+            tema == QStringLiteral("scuro") ? Qt::ColorScheme::Dark : Qt::ColorScheme::Light);
+    }
 
     if (QFontDatabase::addApplicationFont(QStringLiteral(":/qt/qml/Bloom/font/Nunito.ttf")) < 0)
         qWarning() << "Font Nunito non caricato: si usa quello di sistema.";

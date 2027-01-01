@@ -175,24 +175,31 @@ QML → ViewModel → Servizi → Dominio → Repository (interfacce) → SQLite
 
 Atmosfera calma: un solo accento verde, riquadri grandi e arrotondati, una piccola animazione quando si segna un'abitudine.
 
-| Uso | Colore |
-| --- | --- |
-| Sfondo | `#E8F0EC` |
-| Riquadri e giorno neutro | `#F8FBF9` |
-| Testo | `#22403A` |
-| Testo secondario | `#4F6A63` |
-| Accento | `#35705A` |
-| Voce di navigazione attiva | `#CBDFD5` |
-| Mosaico chiaro, medio, intenso | `#BFE0C8`, `#7DB496`, `#478167` |
-| Numero del giorno su intenso | `#FFFFFF` |
-| Petali e centro dei fiori di Bloom | `#F2C3AE`, `#F3DC9A` |
-| Umore Pesante, Così così, Sereno | `#D9DEEA`, `#E4E8DC`, `#CFE6D6` |
+| Uso | Tema chiaro | Tema scuro |
+| --- | --- | --- |
+| Sfondo | `#E8F0EC` | `#141719` |
+| Riquadri e giorno neutro | `#F8FBF9` | `#1F2427` |
+| Testo | `#22403A` | `#E8ECEA` |
+| Testo secondario | `#4F6A63` | `#A3AAA8` |
+| Accento | `#35705A` | `#5FD4B0` |
+| Testo sui pulsanti pieni | `#FFFFFF` | `#141719` |
+| Voce di navigazione attiva | `#CBDFD5` | `#17382F` |
+| Velo dietro le finestre | `#303030` al 60% | `#000000` al 60% |
+| Mosaico chiaro, medio, intenso | `#BFE0C8`, `#7DB496`, `#478167` | `#1D4A3E`, `#2A725E`, `#5FD4B0` |
+| Numero del giorno su intenso | `#FFFFFF` | `#141719` |
+| Umore Pesante, Così così, Sereno | `#D9DEEA`, `#E4E8DC`, `#CFE6D6` | `#363D54`, `#43463A`, `#1F4F42` |
+| Gambo di Bloom | `#35705A` | `#4FA88C` |
+| Ombra di Bloom | `#B5CFC2` | `#14181A` |
+| Viso di Bloom | `#22403A` | uguale |
+| Petali e centro dei fiori di Bloom | `#F2C3AE`, `#F3DC9A` | uguali |
 
-Font Nunito, incluso nell'app. Titoli 28 px, testo 15–17 px, aree da toccare alte almeno 44 px. Il tema scuro si definisce nella tappa 7.
+Il tema segue sempre quello del telefono, anche se cambia con l'app aperta: non c'è una voce nelle impostazioni. I colori scuri vengono da AppBilancio, senza il rosso. Nel tema scuro «Tanta cura» è il colore più luminoso. I testi hanno un contrasto di almeno 4,5:1, esclusi i giorni che non si toccano.
+
+Font Nunito, incluso nell'app. Titoli 28 px, testo 15–17 px, aree da toccare alte almeno 44 px.
 
 Il mosaico sta direttamente sullo sfondo, senza riquadro. Sugli schermi stretti i suoi margini laterali si riducono, così ogni giorno resta un'area di almeno 44 px.
 
-Disegno di riferimento della piantina: [bloom.svg](bloom.svg), che è lo stadio Piantina. Gli altri stadi riprendono le stesse forme: prima più piccola e con meno foglie, poi con un fiore e infine con tre. Bloom sorride in tutti gli stadi. Icona e schermata di avvio non cambiano con lo stadio.
+Disegno di riferimento della piantina: [bloom.svg](bloom.svg), che è lo stadio Piantina. Gli altri stadi riprendono le stesse forme: prima più piccola e con meno foglie, poi con un fiore e infine con tre. Bloom sorride in tutti gli stadi. Icona e schermata di avvio non cambiano con lo stadio. Nel tema scuro l'avvio ha lo sfondo scuro con la stessa piantina; l'icona resta chiara.
 
 ## 8. Tappe
 
@@ -209,7 +216,7 @@ Disegno di riferimento della piantina: [bloom.svg](bloom.svg), che è lo stadio 
 
 ## 9. Prove e release
 
-Come in AppBilancio non ci sono test automatici: ogni tappa si prova a mano sul desktop e poi sul telefono. `--prova-calcoli` controlla le regole della sezione 4 su dati inventati, `--prova-backup` controlla esportazione e ripristino su file temporanei, `--database` usa un file di prova, `--adesso AAAA-MM-GGThh:mm` fa partire l'orologio da un altro istante, `--simula-giorni N` riempie un database nuovo, indicato con `--database`, con N giorni di cura inventati fino a ieri.
+Come in AppBilancio non ci sono test automatici: ogni tappa si prova a mano sul desktop e poi sul telefono. `--prova-calcoli` controlla le regole della sezione 4 su dati inventati, `--prova-backup` controlla esportazione e ripristino su file temporanei, `--database` usa un file di prova, `--adesso AAAA-MM-GGThh:mm` fa partire l'orologio da un altro istante, `--simula-giorni N` riempie un database nuovo, indicato con `--database`, con N giorni di cura inventati fino a ieri, `--tema chiaro|scuro` forza un tema al posto di quello di sistema.
 
 La release parte solo con un tag `vX.Y.Z` (o `vX.Y.Z-provaN`) uguale a `VERSION` in `CMakeLists.txt`. GitHub Actions compila, firma e pubblica l'APK. Il tag si invia solo dopo conferma.
 

@@ -16,6 +16,10 @@ Dialog {
     padding: 24
     topPadding: 16
 
+    Overlay.modal: Rectangle {
+        color: Stile.velo
+        Behavior on opacity { NumberAnimation { duration: 150 } }
+    }
     background: Rectangle {
         radius: Stile.raggioRiquadro
         color: Stile.riquadro

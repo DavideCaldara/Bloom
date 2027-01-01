@@ -77,7 +77,7 @@ Item {
                 }
                 ShapePath {
                     strokeColor: "transparent"
-                    fillColor: "#B5CFC2"
+                    fillColor: Stile.ombraBloom
                     PathSvg { path: "M24 128a56 8 0 1 0 112 0a56 8 0 1 0 -112 0z" }
                 }
             }
@@ -96,7 +96,7 @@ Item {
                 Forma {
                     visible: disegno.stadio >= 1
                     ShapePath {
-                        strokeColor: Stile.accento
+                        strokeColor: Stile.gamboBloom
                         strokeWidth: 5
                         fillColor: "transparent"
                         capStyle: ShapePath.RoundCap
@@ -107,7 +107,7 @@ Item {
                 Forma {
                     visible: disegno.stadio >= 6
                     ShapePath {
-                        strokeColor: Stile.accento
+                        strokeColor: Stile.gamboBloom
                         strokeWidth: 5
                         fillColor: "transparent"
                         capStyle: ShapePath.RoundCap
@@ -151,7 +151,7 @@ Item {
                     }
                     // Occhi e sorriso
                     ShapePath {
-                        strokeColor: Stile.testo
+                        strokeColor: Stile.visoBloom
                         strokeWidth: 3.5
                         fillColor: "transparent"
                         capStyle: ShapePath.RoundCap

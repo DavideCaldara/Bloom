@@ -12,6 +12,13 @@ Page {
 
     readonly property var versioni: [
         {
+            versione: "0.2.0",
+            titolo: qsTr("Più riposante la sera"),
+            novita: [
+                { titolo: qsTr("Il tema scuro"), testo: qsTr("Quando il telefono passa al tema scuro, Bloom lo segue.") }
+            ]
+        },
+        {
             versione: "0.1.0",
             titolo: qsTr("La prima versione"),
             novita: [

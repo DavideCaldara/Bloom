@@ -2,24 +2,34 @@ pragma Singleton
 
 import QtQuick
 
-// Colori, caratteri e forme comuni (specifica, sezione 7).
+// Colori, caratteri e forme comuni (specifica, sezione 7). I colori seguono il tema del telefono.
 QtObject {
-    readonly property color sfondo: "#E8F0EC"
-    readonly property color riquadro: "#F8FBF9"
-    readonly property color testo: "#22403A"
-    readonly property color testoSecondario: "#4F6A63"
-    readonly property color accento: "#35705A"
-    readonly property color voceAttiva: "#CBDFD5"
+    readonly property bool scuro: Application.styleHints.colorScheme === Qt.ColorScheme.Dark
+
+    readonly property color sfondo: scuro ? "#141719" : "#E8F0EC"
+    readonly property color riquadro: scuro ? "#1F2427" : "#F8FBF9"
+    readonly property color testo: scuro ? "#E8ECEA" : "#22403A"
+    readonly property color testoSecondario: scuro ? "#A3AAA8" : "#4F6A63"
+    readonly property color accento: scuro ? "#5FD4B0" : "#35705A"
+    // Sui pulsanti pieni, color accento.
+    readonly property color testoSuAccento: scuro ? "#141719" : "#FFFFFF"
+    readonly property color voceAttiva: scuro ? "#17382F" : "#CBDFD5"
+    // Copre la pagina dietro una finestra aperta.
+    readonly property color velo: scuro ? "#99000000" : "#99303030"
 
     // Indicizzati come PaginaDiarioViewModel.UmoreScelto: nessuno, pesante, così così, sereno.
-    readonly property list<color> umori: ["transparent", "#D9DEEA", "#E4E8DC", "#CFE6D6"]
+    readonly property list<color> umori: scuro ? ["transparent", "#363D54", "#43463A", "#1F4F42"]
+                                               : ["transparent", "#D9DEEA", "#E4E8DC", "#CFE6D6"]
 
-    readonly property color mosaicoChiaro: "#BFE0C8"
-    readonly property color mosaicoMedio: "#7DB496"
-    readonly property color mosaicoIntenso: "#478167"
-    readonly property color testoSuIntenso: "#FFFFFF"
+    readonly property color mosaicoChiaro: scuro ? "#1D4A3E" : "#BFE0C8"
+    readonly property color mosaicoMedio: scuro ? "#2A725E" : "#7DB496"
+    readonly property color mosaicoIntenso: scuro ? "#5FD4B0" : "#478167"
+    readonly property color testoSuIntenso: scuro ? "#141719" : "#FFFFFF"
 
-    // Fiori di Bloom.
+    // Bloom: il viso sta sul corpo, che non cambia con il tema, quindi resta sempre scuro.
+    readonly property color visoBloom: "#22403A"
+    readonly property color gamboBloom: scuro ? "#4FA88C" : "#35705A"
+    readonly property color ombraBloom: scuro ? "#14181A" : "#B5CFC2"
     readonly property color petalo: "#F2C3AE"
     readonly property color cuoreFiore: "#F3DC9A"
 
