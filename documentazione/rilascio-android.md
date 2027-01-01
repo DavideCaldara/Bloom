@@ -11,10 +11,10 @@ New-Item -ItemType Directory -Force "$env:USERPROFILE\Documents\Chiavi"
 ```
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\jdk-21\bin\keytool.exe" -genkeypair -v -storetype PKCS12 -keystore "$env:USERPROFILE\Documents\Chiavi\bloom.keystore" -alias bloom -keyalg RSA -keysize 4096 -validity 10000
+& "$env:LOCALAPPDATA\Programs\jdk-21\bin\keytool.exe" -genkeypair -v -storetype PKCS12 -keystore "$env:USERPROFILE\Documents\Chiavi\bloom.keystore" -alias bloom -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Bloom"
 ```
 
-`keytool` chiede la password e alcuni dati facoltativi. I dati inseriti finiscono nel certificato dell'APK, che è pubblico: si può premere Invio per lasciarli vuoti e confermare alla fine.
+`keytool` chiede solo la password, due volte; mentre la scrivi non compare nulla. Il certificato dell'APK è pubblico: contiene soltanto il nome «Bloom», nessun dato personale.
 
 ## 2. Inserire i secret su GitHub
 
