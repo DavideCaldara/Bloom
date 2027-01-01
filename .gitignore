@@ -1,0 +1,37 @@
+# Database, backup e diario: mai sotto controllo di versione
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.bloom
+backup/
+dati_prova/
+
+# Firma e segreti
+*.jks
+*.keystore
+*.p12
+keystore*.txt
+.env
+
+# APK e build
+*.apk
+*.aab
+build*/
+out/
+
+# File utente degli IDE
+CMakeLists.txt.user
+CMakeLists.txt.user.*
+CMakeUserPresets.json
+.vs/
+.vscode/
+.idea/
+.qtcreator/
+.qmlls.ini
+
+# Gradle e Android locali
+.gradle/
+local.properties
