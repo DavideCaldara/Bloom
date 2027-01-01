@@ -64,10 +64,26 @@ Navigazione in basso con tre voci: Oggi, Diario, Andamento. Le impostazioni si a
 | Salvataggio non riuscito | Non è stato possibile salvare. Il testo è ancora qui: puoi riprovare. |
 
 ### Andamento
-- Mese a mosaico, settimana da lunedì, con passaggio ai mesi precedenti.
-- Frase sulla costanza e stadio raggiunto da Bloom.
-- Collegamento al calendario per abitudine: si sceglie l'abitudine e si vedono i giorni fatti (pieno), al minimo (mezzo) e non segnati (chiaro), con il totale del mese. Il totale comprende i giorni al minimo.
-- Toccando un giorno passato si possono correggere i segni.
+- Mese a mosaico, settimana da lunedì, con passaggio ai mesi precedenti fino a quello del primo utilizzo, e in avanti fino al mese in corso. Sotto, una riga discreta con la legenda dei colori.
+- I giorni futuri sono molto tenui e non si toccano. Quelli prima del primo utilizzo hanno solo il numero, senza casella, e non si modificano. Le caselle fuori dal mese sono vuote.
+- Frase sulla costanza (testi qui sotto). Lo stadio raggiunto da Bloom compare dalla tappa 5.
+- Toccando oggi o un giorno passato si apre una finestra con le abitudini attive quel giorno, da segnare con gli stessi tocchi di Oggi. Non c'è un collegamento alla pagina di diario.
+- Calendario per abitudine: si sceglie l'abitudine da un elenco, con quelle archiviate in fondo, e si vedono i giorni fatti (pieno), al minimo (mezzo) e non segnati (chiaro), con il totale del mese. Il totale comprende i giorni al minimo. Mosaico e calendario mostrano lo stesso mese.
+- Toccando un giorno del calendario si sceglie lo stato di quella sola abitudine. I giorni in cui non era attiva hanno solo il numero e non si modificano; un segno del giorno dell'archiviazione si vede e conta nel totale, ma non si modifica.
+
+| Quando | Testo |
+| --- | --- |
+| App mai usata | Qui vedrai i tuoi giorni di cura. |
+| Nessun giorno di cura | Sono qui, quando vuoi. |
+| Primo giorno | Oggi ti sei preso cura di te. |
+| Alcuni giorni | Ti sei preso cura di te in 5 degli ultimi 7 giorni. |
+| Un giorno solo | Ti sei preso cura di te in uno degli ultimi 7 giorni. |
+| Tutti i giorni | Ti sei preso cura di te in tutti gli ultimi 7 giorni. |
+| Prima settimana | Come sopra, con «dei primi 3 giorni» o «tutti i primi 3 giorni» |
+| Legenda | Un po' di cura, Tanta cura |
+| Giorno senza abitudini attive | Quel giorno non c'erano abitudini attive. |
+| Totale del mese | Giorni segnati nel mese: 12, di cui al minimo: 5 |
+| Mese senza segni | Qui vedrai i giorni segnati. |
 
 ### Impostazioni
 - Esporta backup, ripristina backup, versione e novità.
@@ -134,10 +150,13 @@ Atmosfera calma: un solo accento verde, riquadri grandi e arrotondati, una picco
 | Testo secondario | `#4F6A63` |
 | Accento | `#35705A` |
 | Voce di navigazione attiva | `#CBDFD5` |
-| Mosaico chiaro, medio, intenso | `#BFE0C8`, `#7DB496`, `#4F8F72` |
+| Mosaico chiaro, medio, intenso | `#BFE0C8`, `#7DB496`, `#478167` |
+| Numero del giorno su intenso | `#FFFFFF` |
 | Umore Pesante, Così così, Sereno | `#D9DEEA`, `#E4E8DC`, `#CFE6D6` |
 
 Font Nunito, incluso nell'app. Titoli 28 px, testo 15–17 px, aree da toccare alte almeno 44 px. Il tema scuro si definisce nella tappa 7.
+
+Il mosaico sta direttamente sullo sfondo, senza riquadro. Sugli schermi stretti i suoi margini laterali si riducono, così ogni giorno resta un'area di almeno 44 px.
 
 Disegno di riferimento della piantina: [bloom.svg](bloom.svg). Gli altri stadi si disegnano nella tappa 5.
 

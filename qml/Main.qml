@@ -13,6 +13,7 @@ ApplicationWindow {
     required property OggiViewModel oggi
     required property AbitudiniViewModel abitudini
     required property DiarioViewModel diario
+    required property AndamentoViewModel andamento
 
     property int sezione: 0
     property bool chiusuraRifiutata: false
@@ -81,7 +82,10 @@ ApplicationWindow {
                     pila.push(paginePassate)
                 }
             }
-            PaginaAndamento { }
+            PaginaAndamento {
+                andamento: finestra.andamento
+                onCalendarioRichiesto: pila.push(calendarioAbitudine)
+            }
         }
     }
 
@@ -109,6 +113,15 @@ ApplicationWindow {
 
         PaginaPassata {
             diario: finestra.diario
+            onIndietro: finestra.chiudiPagina()
+        }
+    }
+
+    Component {
+        id: calendarioAbitudine
+
+        PaginaCalendario {
+            andamento: finestra.andamento
             onIndietro: finestra.chiudiPagina()
         }
     }

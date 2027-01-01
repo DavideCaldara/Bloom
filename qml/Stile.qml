@@ -14,6 +14,11 @@ QtObject {
     // Indicizzati come PaginaDiarioViewModel.UmoreScelto: nessuno, pesante, così così, sereno.
     readonly property list<color> umori: ["transparent", "#D9DEEA", "#E4E8DC", "#CFE6D6"]
 
+    readonly property color mosaicoChiaro: "#BFE0C8"
+    readonly property color mosaicoMedio: "#7DB496"
+    readonly property color mosaicoIntenso: "#478167"
+    readonly property color testoSuIntenso: "#FFFFFF"
+
     readonly property string carattere: "Nunito"
     readonly property int testoTitolo: 28
     readonly property int testoGrande: 17

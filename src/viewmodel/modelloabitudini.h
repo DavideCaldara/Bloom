@@ -1,9 +1,12 @@
 #pragma once
 
+#include "servizi/serviziosegni.h"
+
 #include <QAbstractListModel>
 #include <QString>
 #include <QtQml/qqmlregistration.h>
 
+#include <optional>
 #include <vector>
 
 namespace bloom {
@@ -40,6 +43,11 @@ public:
     QHash<int, QByteArray> roleNames() const override;
 
     void imposta(std::vector<Riga> righe);
+
+    // La riga di un'abitudine con il suo segno in un giorno.
+    static Riga rigaDelGiorno(const AbitudineDelGiorno &abitudine);
+    static Stato stato(std::optional<StatoSegno> segno);
+    static std::optional<StatoSegno> segno(Stato stato);
 
 private:
     enum Ruolo { RuoloId = Qt::UserRole + 1, RuoloNome, RuoloDettaglio, RuoloStato, RuoloDaEvitare, RuoloDescrizioneMinimo };

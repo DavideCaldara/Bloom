@@ -26,6 +26,8 @@ public:
     explicit RepositorioSegniSqlite(const QSqlDatabase &db) : m_db(db) {}
 
     std::vector<Segno> delGiorno(const Data &data) override;
+    std::vector<Segno> traDate(const Data &inizio, const Data &fine) override;
+    std::optional<Data> primaData() override;
     std::optional<StatoSegno> stato(Id abitudineId, const Data &data) override;
     void imposta(const Segno &segno) override;
     void rimuovi(Id abitudineId, const Data &data) override;
@@ -41,6 +43,8 @@ public:
 
     std::optional<PaginaDiario> delGiorno(const Data &data) override;
     std::vector<PaginaDiario> primaDi(const Data &data) override;
+    std::vector<Data> giorniConPagina(const Data &inizio, const Data &fine) override;
+    std::optional<Data> primaData() override;
     void salva(const PaginaDiario &pagina) override;
     void rimuovi(const Data &data) override;
 

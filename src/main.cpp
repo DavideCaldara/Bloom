@@ -1,10 +1,12 @@
 #include "dati/archiviosqlite.h"
 #include "dati/orologiosistema.h"
 #include "servizi/servizioabitudini.h"
+#include "servizi/servizioandamento.h"
 #include "servizi/servizioprovacalcoli.h"
 #include "servizi/serviziodiario.h"
 #include "servizi/serviziosegni.h"
 #include "viewmodel/abitudiniviewmodel.h"
+#include "viewmodel/andamentoviewmodel.h"
 #include "viewmodel/diarioviewmodel.h"
 #include "viewmodel/oggiviewmodel.h"
 
@@ -138,10 +140,16 @@ int main(int argc, char *argv[])
     ServizioAbitudini servizioAbitudini(*archivio, orologio);
     ServizioSegni servizioSegni(*archivio, orologio);
     ServizioDiario servizioDiario(*archivio, orologio);
+    ServizioAndamento servizioAndamento(*archivio, orologio);
     AbitudiniViewModel abitudini(servizioAbitudini);
     OggiViewModel oggi(servizioSegni, orologio);
     DiarioViewModel diario(servizioDiario, orologio);
+    AndamentoViewModel andamento(servizioAndamento, servizioSegni, orologio);
     QObject::connect(&abitudini, &AbitudiniViewModel::abitudiniCambiate, &oggi, &OggiViewModel::aggiorna);
+    // Oggi avvisa per segni, abitudini e cambio di giornata; il diario per le sue pagine.
+    QObject::connect(&oggi, &OggiViewModel::cambiato, &andamento, &AndamentoViewModel::aggiorna);
+    QObject::connect(&diario, &DiarioViewModel::pagineCambiate, &andamento, &AndamentoViewModel::aggiorna);
+    QObject::connect(&andamento, &AndamentoViewModel::segniCambiati, &oggi, &OggiViewModel::aggiorna);
     // Al ritorno in primo piano il giorno può essere cambiato.
     QObject::connect(&app, &QGuiApplication::applicationStateChanged, &oggi, &OggiViewModel::controllaOrologio);
     QObject::connect(&app, &QGuiApplication::applicationStateChanged, &diario, &DiarioViewModel::statoAppCambiato);
@@ -155,6 +163,7 @@ int main(int argc, char *argv[])
         {QStringLiteral("oggi"), QVariant::fromValue(&oggi)},
         {QStringLiteral("abitudini"), QVariant::fromValue(&abitudini)},
         {QStringLiteral("diario"), QVariant::fromValue(&diario)},
+        {QStringLiteral("andamento"), QVariant::fromValue(&andamento)},
     });
     motore.loadFromModule("Bloom", "Main");
     nascondiSplashAndroid(motore);

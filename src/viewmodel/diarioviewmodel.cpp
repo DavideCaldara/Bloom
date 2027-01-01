@@ -34,6 +34,8 @@ DiarioViewModel::DiarioViewModel(ServizioDiario &servizio, const Orologio &orolo
     , m_passata(servizio)
 {
     connect(&m_passata, &PaginaDiarioViewModel::scritta, this, &DiarioViewModel::leggiPassate);
+    connect(&m_oggi, &PaginaDiarioViewModel::scritta, this, &DiarioViewModel::pagineCambiate);
+    connect(&m_passata, &PaginaDiarioViewModel::scritta, this, &DiarioViewModel::pagineCambiate);
     m_oggi.apri(m_orologio.oggi());
     leggiPassate();
 }

@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
-// Riga di un'abitudine in Oggi: un tocco la segna, una pressione lunga apre gli stati.
+// Riga di un'abitudine in un giorno: un tocco la segna, una pressione lunga apre gli stati.
 AbstractButton {
     id: riga
 
@@ -12,6 +12,7 @@ AbstractButton {
     required property int stato
     required property bool daEvitare
     required property string descrizioneMinimo
+    property color fondo: Stile.riquadro
 
     padding: 16
     text: nome
@@ -20,7 +21,7 @@ AbstractButton {
 
     background: Rectangle {
         radius: Stile.raggioRiga
-        color: riga.down || riga.visualFocus ? Stile.voceAttiva : Stile.riquadro
+        color: riga.down || riga.visualFocus ? Stile.voceAttiva : riga.fondo
         Behavior on color { ColorAnimation { duration: 120 } }
     }
 

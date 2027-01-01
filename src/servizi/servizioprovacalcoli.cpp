@@ -2,11 +2,15 @@
 
 #include "dominio/accoglienza.h"
 #include "servizi/servizioabitudini.h"
+#include "servizi/servizioandamento.h"
 #include "servizi/serviziodiario.h"
 #include "servizi/serviziosegni.h"
 
+#include <optional>
+#include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 namespace bloom {
 
@@ -88,6 +92,138 @@ std::string nome(Giornata giornata)
     case Giornata::TuttoSegnato: break;
     }
     return "tutto segnato";
+}
+
+// Il mosaico, un carattere per giorno: «.» fuori dallo storico, «>» futuro, poi
+// N neutro, C chiaro, M medio, I intenso.
+std::string riga(const std::vector<GiornoMosaico> &giorni)
+{
+    std::string risultato;
+    for (const GiornoMosaico &g : giorni) {
+        if (g.periodo == Periodo::FuoriStorico)
+            risultato += '.';
+        else if (g.periodo == Periodo::Futuro)
+            risultato += '>';
+        else
+            risultato += std::string_view("NCMI")[static_cast<std::size_t>(g.colore)];
+    }
+    return risultato;
+}
+
+// Il calendario, un carattere per giorno: f fatto, m minimo, «-» non segnato; in
+// maiuscolo un segno che non si modifica. In fondo totale e minimi.
+std::string riga(const std::optional<CalendarioAbitudine> &calendario)
+{
+    if (!calendario)
+        return "nessuno";
+    std::string risultato;
+    for (const GiornoAbitudine &g : calendario->giorni) {
+        const bool inStorico = g.periodo == Periodo::InStorico;
+        if (g.periodo == Periodo::Futuro)
+            risultato += '>';
+        else if (!g.stato)
+            risultato += inStorico ? '-' : '.';
+        else if (*g.stato == StatoSegno::Fatto)
+            risultato += inStorico ? 'f' : 'F';
+        else
+            risultato += inStorico ? 'm' : 'M';
+    }
+    return risultato + " " + std::to_string(calendario->totale) + "/" + std::to_string(calendario->minimi);
+}
+
+std::string riga(const Costanza &costanza)
+{
+    return std::to_string(costanza.giorniDiCura) + " di " + std::to_string(costanza.totale);
+}
+
+// Aprile 2024: un mese inventato, usato dal 3 e guardato il 20.
+void provaAndamento(Resoconto &r, Archivio &archivio)
+{
+    const auto aprile = [](int giorno) { return *Data::crea(2024, 4, giorno); };
+    OrologioManuale orologio(aprile(3), 9);
+    ServizioAbitudini abitudini(archivio, orologio);
+    ServizioSegni segni(archivio, orologio);
+    ServizioDiario diario(archivio, orologio);
+    ServizioAndamento andamento(archivio, orologio);
+
+    r.sezione("Mesi");
+    r.controlla("Prima del 31 marzo", mesePrecedente(*Data::crea(2024, 3, 31)).iso(), "2024-02-01");
+    r.controlla("Prima di gennaio", mesePrecedente(*Data::crea(2024, 1, 15)).iso(), "2023-12-01");
+    r.controlla("Dopo il 31 gennaio", meseSuccessivo(*Data::crea(2024, 1, 31)).iso(), "2024-02-01");
+    r.controlla("Dopo dicembre", meseSuccessivo(*Data::crea(2024, 12, 31)).iso(), "2025-01-01");
+
+    r.sezione("Andamento, app mai usata");
+    r.controlla("Primo utilizzo", siNo(andamento.primoUtilizzo().has_value()), "no");
+    r.controlla("Costanza", riga(andamento.costanza()), "0 di 0");
+    r.controlla("Mosaico", riga(andamento.mosaico(aprile(1))), "...>>>>>>>>>>>>>>>>>>>>>>>>>>>");
+
+    abitudini.aggiungi("Uno", TipoAbitudine::DaFare, "poco");
+    abitudini.aggiungi("Due", TipoAbitudine::DaFare, "");
+    abitudini.aggiungi("Tre", TipoAbitudine::DaEvitare, "");
+    orologio.imposta(aprile(17), 9);
+    abitudini.aggiungi("Quattro", TipoAbitudine::DaFare, "");
+    const std::vector<Abitudine> create = abitudini.inUso();
+    if (create.size() != 4) {
+        r.controlla("Numero di abitudini", std::to_string(create.size()), "4");
+        return;
+    }
+    const Id uno = create[0].id;
+    const Id due = create[1].id;
+    const Id tre = create[2].id;
+    const Id quattro = create[3].id;
+
+    // «Due» si archivia il 13, dopo averla segnata quel giorno.
+    orologio.imposta(aprile(13), 9);
+    for (int giorno : {6, 7, 8, 9, 13})
+        segni.tocca(due, aprile(giorno));
+    abitudini.archivia(due);
+    orologio.imposta(aprile(20), 9);
+    for (int giorno : {4, 6, 8, 14, 16})
+        segni.imposta(uno, aprile(giorno), StatoSegno::Minimo);
+    for (int giorno : {5, 7, 9, 15, 17, 19, 20})
+        segni.tocca(uno, aprile(giorno));
+    for (int giorno : {8, 9, 16, 19, 20})
+        segni.tocca(tre, aprile(giorno));
+    segni.tocca(quattro, aprile(19));
+    diario.salva(aprile(10), Umore::Serena, "");
+    diario.salva(aprile(11), std::nullopt, " \n");
+
+    r.sezione("Andamento, aprile 2024 inventato");
+    r.controlla("Primo utilizzo", andamento.primoUtilizzo().value_or(Data()).iso(), "2024-04-03");
+    // 5: 1/3 esatto; 7 e 20: 2/3 esatti; 10: solo diario; 13: solo il segno dell'archiviazione.
+    r.controlla("Mosaico", riga(andamento.mosaico(aprile(1))), "..NCCMMIICNNCCMICNIM>>>>>>>>>>");
+    r.controlla("Mese prima", riga(andamento.mosaico(*Data::crea(2024, 2, 1))), std::string(29, '.'));
+    r.controlla("Uno", riga(andamento.calendario(uno, aprile(30))), "..-mfmfmf----mfmf-ff>>>>>>>>>> 12/5");
+    r.controlla("Due, archiviata il 13", riga(andamento.calendario(due, aprile(1))),
+                "..---ffff---F.......>>>>>>>>>> 5/0");
+    r.controlla("Quattro, creata il 17", riga(andamento.calendario(quattro, aprile(1))),
+                "................--f->>>>>>>>>> 1/0");
+    r.controlla("Abitudine inesistente", riga(andamento.calendario(quattro + 1, aprile(1))), "nessuno");
+    std::string nomi;
+    for (const Abitudine &a : andamento.abitudini())
+        nomi += a.nome + " ";
+    r.controlla("Archiviate in fondo", nomi, "Uno Tre Quattro Due ");
+
+    r.controlla("Costanza il 20", riga(andamento.costanza()), "6 di 7");
+    orologio.imposta(aprile(3), 9);
+    r.controlla("Costanza il primo giorno", riga(andamento.costanza()), "0 di 1");
+    orologio.imposta(aprile(5), 9);
+    r.controlla("Costanza il terzo giorno", riga(andamento.costanza()), "2 di 3");
+    orologio.imposta(aprile(9), 9);
+    r.controlla("Costanza il settimo giorno", riga(andamento.costanza()), "6 di 7");
+    orologio.imposta(aprile(12), 9);
+    r.controlla("Costanza il 12, con una pagina", riga(andamento.costanza()), "5 di 7");
+
+    r.sezione("Andamento dopo una correzione");
+    orologio.imposta(aprile(20), 9);
+    abitudini.ripristina(due);
+    r.controlla("Ripristinata: cambiano 15 e 16", riga(andamento.mosaico(aprile(1))),
+                "..NCCMMIICNNCCCMCNIM>>>>>>>>>>");
+    segni.tocca(uno, aprile(12));
+    segni.tocca(uno, aprile(5));
+    diario.salva(aprile(1), std::nullopt, "prima");
+    r.controlla("Corretti 5 e 12, pagina il 1°", riga(andamento.mosaico(aprile(1))),
+                "CNNCNMMIICNCCCCMCNIM>>>>>>>>>>");
 }
 
 } // namespace
@@ -197,6 +333,10 @@ ServizioProvaCalcoli::Esito ServizioProvaCalcoli::esegui()
     r.controlla("0 segni su 3", nome(giornata(3, 0)), "nessun segno");
     r.controlla("2 segni su 3", nome(giornata(3, 2)), "qualche segno");
     r.controlla("3 segni su 3", nome(giornata(3, 3)), "tutto segnato");
+
+    // In un archivio a parte: il primo utilizzo dipende da tutto il contenuto.
+    const std::unique_ptr<Archivio> archivioAndamento = m_creaArchivioVuoto();
+    provaAndamento(r, *archivioAndamento);
 
     return r.concludi();
 }

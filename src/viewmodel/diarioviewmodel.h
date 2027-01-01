@@ -47,6 +47,8 @@ public slots:
 
 signals:
     void erroreCambiato();
+    // È stata salvata o tolta una pagina, di oggi o passata.
+    void pagineCambiate();
 
 private:
     void leggiPassate();

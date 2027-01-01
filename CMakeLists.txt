@@ -33,6 +33,8 @@ add_library(bloom_dominio STATIC
     src/dominio/abitudine.h
     src/dominio/accoglienza.cpp
     src/dominio/accoglienza.h
+    src/dominio/andamento.cpp
+    src/dominio/andamento.h
     src/dominio/data.cpp
     src/dominio/data.h
     src/dominio/diario.cpp
@@ -65,6 +67,8 @@ bloom_imposta_avvisi(bloom_dati)
 add_library(bloom_servizi STATIC
     src/servizi/servizioabitudini.cpp
     src/servizi/servizioabitudini.h
+    src/servizi/servizioandamento.cpp
+    src/servizi/servizioandamento.h
     src/servizi/serviziodiario.cpp
     src/servizi/serviziodiario.h
     src/servizi/servizioprovacalcoli.cpp
@@ -80,11 +84,15 @@ qt_add_executable(bloom
     src/main.cpp
     src/viewmodel/abitudiniviewmodel.cpp
     src/viewmodel/abitudiniviewmodel.h
+    src/viewmodel/andamentoviewmodel.cpp
+    src/viewmodel/andamentoviewmodel.h
     src/viewmodel/diarioviewmodel.cpp
     src/viewmodel/diarioviewmodel.h
     src/viewmodel/formatodata.h
     src/viewmodel/modelloabitudini.cpp
     src/viewmodel/modelloabitudini.h
+    src/viewmodel/modellogiorni.cpp
+    src/viewmodel/modellogiorni.h
     src/viewmodel/modellopagine.cpp
     src/viewmodel/modellopagine.h
     src/viewmodel/oggiviewmodel.cpp
@@ -104,22 +112,25 @@ qt_add_qml_module(bloom
     QML_FILES
         qml/BarraNavigazione.qml
         qml/CampoTesto.qml
+        qml/CasellaGiorno.qml
         qml/Cerchio.qml
         qml/DialogoAbitudine.qml
         qml/DialogoBase.qml
+        qml/DialogoGiorno.qml
         qml/DialogoStato.qml
         qml/EditorPagina.qml
         qml/FinestraErrore.qml
         qml/Icona.qml
         qml/IntestazionePagina.qml
         qml/Main.qml
+        qml/Mese.qml
         qml/PaginaAbitudini.qml
         qml/PaginaAndamento.qml
+        qml/PaginaCalendario.qml
         qml/PaginaDiario.qml
         qml/PaginaOggi.qml
         qml/PaginaPassata.qml
         qml/PaginePassate.qml
-        qml/PaginaSezione.qml
         qml/Piantina.qml
         qml/PulsanteIcona.qml
         qml/RigaAbitudine.qml

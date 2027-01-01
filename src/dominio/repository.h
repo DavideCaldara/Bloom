@@ -39,6 +39,10 @@ public:
     virtual ~RepositorioSegni() = default;
 
     virtual std::vector<Segno> delGiorno(const Data &data) = 0;
+    // I segni dei giorni indicati, estremi compresi.
+    virtual std::vector<Segno> traDate(const Data &inizio, const Data &fine) = 0;
+    // Il giorno del segno più vecchio, se ce n'è uno.
+    virtual std::optional<Data> primaData() = 0;
     virtual std::optional<StatoSegno> stato(Id abitudineId, const Data &data) = 0;
     // Crea il segno o ne cambia lo stato.
     virtual void imposta(const Segno &segno) = 0;
@@ -53,6 +57,10 @@ public:
     virtual std::optional<PaginaDiario> delGiorno(const Data &data) = 0;
     // Le pagine dei giorni precedenti, dalla più recente.
     virtual std::vector<PaginaDiario> primaDi(const Data &data) = 0;
+    // I giorni con una pagina valida, estremi compresi: il contenuto resta nel repository.
+    virtual std::vector<Data> giorniConPagina(const Data &inizio, const Data &fine) = 0;
+    // Il giorno della pagina più vecchia, se ce n'è una.
+    virtual std::optional<Data> primaData() = 0;
     // Crea la pagina del giorno o la sostituisce.
     virtual void salva(const PaginaDiario &pagina) = 0;
     virtual void rimuovi(const Data &data) = 0;

@@ -18,7 +18,8 @@ Item {
         spunta: "M5 12.5l4.5 4.5 9.5-10",
         indietro: "M15 5l-7 7 7 7",
         su: "M6 15l6-6 6 6",
-        giu: "M6 9l6 6 6-6"
+        giu: "M6 9l6 6 6-6",
+        avanti: "M9 5l7 7-7 7"
     })
 
     implicitWidth: 24

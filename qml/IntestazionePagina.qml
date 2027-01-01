@@ -23,6 +23,7 @@ RowLayout {
         Layout.topMargin: 12
         Layout.rightMargin: Stile.margine
         text: intestazione.titolo
+        textFormat: Text.PlainText
         color: Stile.testo
         font.pixelSize: Stile.testoTitolo
         font.weight: Font.Bold

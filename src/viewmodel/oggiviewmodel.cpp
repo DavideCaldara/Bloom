@@ -6,7 +6,6 @@
 
 #include <chrono>
 #include <exception>
-#include <optional>
 #include <utility>
 
 namespace bloom {
@@ -55,12 +54,7 @@ void OggiViewModel::tocca(qint64 id)
 
 void OggiViewModel::imposta(qint64 id, ModelloAbitudini::Stato stato)
 {
-    std::optional<StatoSegno> segno;
-    if (stato == ModelloAbitudini::Fatto)
-        segno = StatoSegno::Fatto;
-    else if (stato == ModelloAbitudini::Minimo)
-        segno = StatoSegno::Minimo;
-    esegui([&] { m_servizio.imposta(id, m_giorno, segno); });
+    esegui([&] { m_servizio.imposta(id, m_giorno, ModelloAbitudini::segno(stato)); });
 }
 
 void OggiViewModel::aggiorna()
@@ -83,24 +77,8 @@ void OggiViewModel::esegui(const std::function<void()> &azione)
         std::vector<ModelloAbitudini::Riga> righe;
         int segnate = 0;
         for (const AbitudineDelGiorno &a : m_servizio.delGiorno(oggi)) {
-            ModelloAbitudini::Riga riga;
-            riga.id = a.abitudine.id;
-            riga.nome = QString::fromStdString(a.abitudine.nome);
-            riga.daEvitare = a.abitudine.tipo == TipoAbitudine::DaEvitare;
-            riga.descrizioneMinimo = QString::fromStdString(a.abitudine.descrizioneMinimo.value_or(std::string()));
-            if (a.stato == StatoSegno::Fatto) {
-                riga.stato = ModelloAbitudini::Fatto;
-                riga.dettaglio = riga.daEvitare ? tr("Riuscito") : tr("Fatto");
-            } else if (a.stato == StatoSegno::Minimo) {
-                riga.stato = ModelloAbitudini::Minimo;
-                riga.dettaglio = tr("Fatto al minimo");
-            } else if (riga.daEvitare) {
-                riga.dettaglio = tr("Da evitare");
-            } else if (!riga.descrizioneMinimo.isEmpty()) {
-                riga.dettaglio = tr("Al minimo: %1").arg(riga.descrizioneMinimo);
-            }
             segnate += a.stato ? 1 : 0;
-            righe.push_back(std::move(riga));
+            righe.push_back(ModelloAbitudini::rigaDelGiorno(a));
         }
         m_giorno = oggi;
         m_momento = momentoDelGiorno(m_orologio.ora());

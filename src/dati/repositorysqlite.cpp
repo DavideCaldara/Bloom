@@ -58,6 +58,14 @@ PaginaDiario leggiPagina(const QSqlQuery &q)
     return pagina;
 }
 
+// Senza righe MIN() restituisce un valore nullo.
+std::optional<Data> dataPiuVecchia(const QSqlDatabase &db, const QString &testo)
+{
+    QSqlQuery q = sql::prepara(db, testo);
+    sql::esegui(q);
+    return q.next() ? sql::dataOpzionale(q.value(0)) : std::nullopt;
+}
+
 } // namespace
 
 std::vector<Abitudine> RepositorioAbitudiniSqlite::tutte()
@@ -115,6 +123,24 @@ std::vector<Segno> RepositorioSegniSqlite::delGiorno(const Data &data)
     return segni;
 }
 
+std::vector<Segno> RepositorioSegniSqlite::traDate(const Data &inizio, const Data &fine)
+{
+    QSqlQuery q = sql::prepara(m_db, QStringLiteral(
+        "SELECT abitudine_id, data, stato FROM segni WHERE data BETWEEN ? AND ? ORDER BY data, abitudine_id"));
+    q.addBindValue(sql::testo(inizio.iso()));
+    q.addBindValue(sql::testo(fine.iso()));
+    sql::esegui(q);
+    std::vector<Segno> segni;
+    while (q.next())
+        segni.push_back(Segno{q.value(0).toLongLong(), sql::data(q.value(1)), leggiStato(q.value(2))});
+    return segni;
+}
+
+std::optional<Data> RepositorioSegniSqlite::primaData()
+{
+    return dataPiuVecchia(m_db, QStringLiteral("SELECT MIN(data) FROM segni"));
+}
+
 std::optional<StatoSegno> RepositorioSegniSqlite::stato(Id abitudineId, const Data &data)
 {
     QSqlQuery q = sql::prepara(m_db, QStringLiteral("SELECT stato FROM segni WHERE abitudine_id = ? AND data = ?"));
@@ -166,6 +192,25 @@ std::vector<PaginaDiario> RepositorioDiarioSqlite::primaDi(const Data &data)
     while (q.next())
         pagine.push_back(leggiPagina(q));
     return pagine;
+}
+
+std::vector<Data> RepositorioDiarioSqlite::giorniConPagina(const Data &inizio, const Data &fine)
+{
+    QSqlQuery q = sql::prepara(m_db, QStringLiteral(
+        "SELECT data, umore, testo, aggiornata_il FROM pagine_diario WHERE data BETWEEN ? AND ? ORDER BY data"));
+    q.addBindValue(sql::testo(inizio.iso()));
+    q.addBindValue(sql::testo(fine.iso()));
+    sql::esegui(q);
+    std::vector<Data> giorni;
+    while (q.next())
+        if (const PaginaDiario pagina = leggiPagina(q); pagina.valida())
+            giorni.push_back(pagina.data);
+    return giorni;
+}
+
+std::optional<Data> RepositorioDiarioSqlite::primaData()
+{
+    return dataPiuVecchia(m_db, QStringLiteral("SELECT MIN(data) FROM pagine_diario"));
 }
 
 void RepositorioDiarioSqlite::salva(const PaginaDiario &pagina)

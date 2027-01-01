@@ -61,7 +61,7 @@ Per non toccare i dati veri usa un database di prova, fuori dal repository:
 4. Tieni premuta una riga: «Al minimo» compare solo per l'abitudine che lo ha descritto. Sceglilo, il cerchio resta a metà; un tocco lo completa.
 5. Da «Gestisci» rinomina, sposta su e giù, archivia e ripristina. Oggi segue le modifiche.
 6. Chiudi l'app e riaprila con lo stesso comando: abitudini, ordine e segni sono rimasti.
-7. Tocca l'invito al diario: si apre la sezione Diario. Andamento è ancora vuota, fino alla tappa 4.
+7. Tocca l'invito al diario: si apre la sezione Diario.
 
 Sul telefono, in più: la barra in basso non finisce sotto i comandi di sistema, la tastiera non copre la finestra di una nuova abitudine, e il gesto «indietro» chiude la finestra o la pagina aperta, poi torna a Oggi.
 
@@ -91,6 +91,53 @@ Chiudi e riapri alle 2:58 della notte seguente:
 9. Riapri il 10 gennaio, cancella tutto il testo e togli l'umore: tornando indietro la pagina non c'è più.
 
 Sul telefono, in più: scrivi una parola e, senza uno spazio dopo, passa a un'altra app e chiudi Bloom dalle app recenti; riaprendola la parola c'è. In una pagina lunga il punto in cui scrivi resta sopra la tastiera.
+
+## Provare la tappa 4
+
+Con lo stesso percorso di Qt e un database di prova nuovo. Prima si creano le abitudini all'inizio del mese:
+
+```powershell
+.\build\desktop\bloom.exe --database "$env:TEMP\bloom-andamento.db" --adesso 2027-01-04T21:00
+```
+
+1. Apri Andamento: c'è «Qui vedrai i tuoi giorni di cura.».
+2. In Oggi crea tre abitudini: «Uno» da fare con un minimo, «Due» da fare senza minimo, «Tre» da evitare. In Andamento la frase è «Sono qui, quando vuoi.», e i giorni dall'1 al 3 hanno solo il numero.
+
+Chiudi e riapri il 20 gennaio:
+
+```powershell
+.\build\desktop\bloom.exe --database "$env:TEMP\bloom-andamento.db" --adesso 2027-01-20T21:00
+```
+
+3. In Andamento tocca questi giorni e segnali nella finestra che si apre. Il colore cambia subito.
+
+| Giorno | Segni | Colore atteso |
+| --- | --- | --- |
+| 5 | Uno al minimo (pressione lunga) | Chiaro |
+| 6 | Uno | Chiaro, 1/3 esatto |
+| 7 | Uno al minimo, Due | Medio |
+| 8 | Uno, Due | Medio, 2/3 esatti |
+| 11 | Uno al minimo, Due, Tre | Intenso |
+| 12 | Tutte | Intenso |
+| 19 | Due | Chiaro |
+
+4. I giorni dal 21 in poi sono tenui e non si toccano. La frase è «Ti sei preso cura di te in uno degli ultimi 7 giorni.».
+5. In Diario scegli un umore: in Andamento il 20 diventa chiaro e la frase dice «in 2 degli ultimi 7 giorni».
+6. Tocca il 20 e segna «Uno»: anche Oggi lo mostra segnato. Toglilo da Oggi: Andamento lo segue.
+7. Apri il calendario di «Uno»: «Giorni segnati nel mese: 6, di cui al minimo: 3», con i giorni 5, 7 e 11 pieni a metà. Tocca il 13 e scegli «Fatto»: il totale diventa 7.
+8. Segna «Due» oggi, poi archiviala da «Gestisci». Nell'elenco di Andamento è in fondo, «In archivio». Nel suo calendario il 20 si vede ma non si tocca, e il totale è 6.
+9. Ripristina «Due»: nel calendario il 20 si può di nuovo toccare.
+
+Chiudi e riapri a febbraio:
+
+```powershell
+.\build\desktop\bloom.exe --database "$env:TEMP\bloom-andamento.db" --adesso 2027-02-02T21:00
+```
+
+10. Andamento mostra febbraio. La freccia torna a gennaio e non va oltre; da gennaio si torna solo fino a febbraio.
+11. Restringi la finestra al minimo: i sette giorni ci stanno ancora tutti.
+
+Sul telefono, in più: i giorni si toccano bene con il dito e il gesto «indietro» chiude prima la finestra degli stati, poi quella del giorno.
 
 ## Regole di calcolo
 

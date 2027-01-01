@@ -54,4 +54,40 @@ void ModelloAbitudini::imposta(std::vector<Riga> righe)
     }
 }
 
+ModelloAbitudini::Riga ModelloAbitudini::rigaDelGiorno(const AbitudineDelGiorno &a)
+{
+    Riga riga;
+    riga.id = a.abitudine.id;
+    riga.nome = QString::fromStdString(a.abitudine.nome);
+    riga.daEvitare = a.abitudine.tipo == TipoAbitudine::DaEvitare;
+    riga.descrizioneMinimo = QString::fromStdString(a.abitudine.descrizioneMinimo.value_or(std::string()));
+    riga.stato = stato(a.stato);
+    if (riga.stato == Fatto)
+        riga.dettaglio = riga.daEvitare ? tr("Riuscito") : tr("Fatto");
+    else if (riga.stato == Minimo)
+        riga.dettaglio = tr("Fatto al minimo");
+    else if (riga.daEvitare)
+        riga.dettaglio = tr("Da evitare");
+    else if (!riga.descrizioneMinimo.isEmpty())
+        riga.dettaglio = tr("Al minimo: %1").arg(riga.descrizioneMinimo);
+    return riga;
+}
+
+ModelloAbitudini::Stato ModelloAbitudini::stato(std::optional<StatoSegno> segno)
+{
+    if (!segno)
+        return NonSegnato;
+    return *segno == StatoSegno::Fatto ? Fatto : Minimo;
+}
+
+std::optional<StatoSegno> ModelloAbitudini::segno(Stato stato)
+{
+    switch (stato) {
+    case Fatto: return StatoSegno::Fatto;
+    case Minimo: return StatoSegno::Minimo;
+    case NonSegnato: break;
+    }
+    return std::nullopt;
+}
+
 } // namespace bloom

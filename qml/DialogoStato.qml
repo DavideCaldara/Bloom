@@ -4,7 +4,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
-// Tutti gli stati disponibili per un'abitudine, dopo una pressione lunga in Oggi.
+// Tutti gli stati disponibili per un'abitudine, per cambiare il suo segno.
 DialogoBase {
     id: dialogo
 
@@ -15,12 +15,17 @@ DialogoBase {
 
     signal scelto(int abitudineId, int stato)
 
+    // Apre gli stati di una riga, dopo una pressione lunga.
     function apri(riga: RigaAbitudine): void {
         abitudineId = riga.abitudineId
-        title = riga.nome
-        stato = riga.stato
-        daEvitare = riga.daEvitare
-        descrizioneMinimo = riga.descrizioneMinimo
+        apriCon(riga.nome, riga.stato, riga.daEvitare, riga.descrizioneMinimo)
+    }
+
+    function apriCon(titolo: string, statoAttuale: int, evitare: bool, minimo: string): void {
+        title = titolo
+        stato = statoAttuale
+        daEvitare = evitare
+        descrizioneMinimo = minimo
         open()
     }
 
