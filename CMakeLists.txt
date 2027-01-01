@@ -14,7 +14,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-find_package(Qt6 6.12 REQUIRED COMPONENTS Quick QuickControls2)
+find_package(Qt6 6.12 REQUIRED COMPONENTS Quick QuickControls2 Sql)
 
 qt_standard_project_setup(REQUIRES 6.12)
 
@@ -27,9 +27,62 @@ function(bloom_imposta_avvisi target)
     endif()
 endfunction()
 
+# Dominio: C++ puro, non vede nemmeno gli header di Qt.
+add_library(bloom_dominio STATIC
+    src/dominio/abitudine.cpp
+    src/dominio/abitudine.h
+    src/dominio/accoglienza.cpp
+    src/dominio/accoglienza.h
+    src/dominio/data.cpp
+    src/dominio/data.h
+    src/dominio/orologio.h
+    src/dominio/repository.h
+)
+target_include_directories(bloom_dominio PUBLIC src)
+set_target_properties(bloom_dominio PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
+bloom_imposta_avvisi(bloom_dominio)
+
+# Dati: implementazione SQLite dei repository e orologio di sistema.
+add_library(bloom_dati STATIC
+    src/dati/archiviosqlite.cpp
+    src/dati/archiviosqlite.h
+    src/dati/migrazioni.cpp
+    src/dati/migrazioni.h
+    src/dati/orologiosistema.cpp
+    src/dati/orologiosistema.h
+    src/dati/repositorysqlite.cpp
+    src/dati/repositorysqlite.h
+    src/dati/utilsql.cpp
+    src/dati/utilsql.h
+)
+target_link_libraries(bloom_dati PUBLIC bloom_dominio Qt6::Core Qt6::Sql)
+bloom_imposta_avvisi(bloom_dati)
+
+# Servizi: C++ puro, parlano col dominio e con le interfacce dei repository.
+add_library(bloom_servizi STATIC
+    src/servizi/servizioabitudini.cpp
+    src/servizi/servizioabitudini.h
+    src/servizi/servizioprovacalcoli.cpp
+    src/servizi/servizioprovacalcoli.h
+    src/servizi/serviziosegni.cpp
+    src/servizi/serviziosegni.h
+)
+target_link_libraries(bloom_servizi PUBLIC bloom_dominio)
+set_target_properties(bloom_servizi PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
+bloom_imposta_avvisi(bloom_servizi)
+
 qt_add_executable(bloom
     src/main.cpp
+    src/viewmodel/abitudiniviewmodel.cpp
+    src/viewmodel/abitudiniviewmodel.h
+    src/viewmodel/modelloabitudini.cpp
+    src/viewmodel/modelloabitudini.h
+    src/viewmodel/oggiviewmodel.cpp
+    src/viewmodel/oggiviewmodel.h
 )
+
+# src/viewmodel serve al registro dei tipi QML generato, che include gli header per nome semplice.
+target_include_directories(bloom PRIVATE src src/viewmodel)
 
 set_source_files_properties(qml/Stile.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
@@ -38,12 +91,23 @@ qt_add_qml_module(bloom
     VERSION 1.0
     QML_FILES
         qml/BarraNavigazione.qml
+        qml/CampoTesto.qml
+        qml/Cerchio.qml
+        qml/DialogoAbitudine.qml
+        qml/DialogoBase.qml
+        qml/DialogoStato.qml
+        qml/FinestraErrore.qml
         qml/Icona.qml
         qml/Main.qml
+        qml/PaginaAbitudini.qml
         qml/PaginaAndamento.qml
         qml/PaginaDiario.qml
         qml/PaginaOggi.qml
         qml/PaginaSezione.qml
+        qml/Piantina.qml
+        qml/PulsanteIcona.qml
+        qml/RigaAbitudine.qml
+        qml/Riquadro.qml
         qml/Stile.qml
     # Font incluso nell'app, con la sua licenza.
     RESOURCES
@@ -79,6 +143,8 @@ if(WIN32)
 endif()
 
 target_link_libraries(bloom PRIVATE
+    bloom_dati
+    bloom_servizi
     Qt6::Quick
     Qt6::QuickControls2
 )

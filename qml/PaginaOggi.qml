@@ -1,4 +1,180 @@
-PaginaSezione {
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.Material
+import QtQuick.Layouts
+
+// Oggi: saluto, Bloom, abitudini del giorno e invito al diario.
+Page {
+    id: pagina
+
+    required property OggiViewModel oggi
+    required property AbitudiniViewModel abitudini
+    signal gestioneRichiesta()
+    signal diarioRichiesto()
+
     title: qsTr("Oggi")
-    messaggio: qsTr("Qui troverai le tue abitudini.")
+    background: null
+
+    DialogoAbitudine {
+        id: dialogoAbitudine
+        abitudini: pagina.abitudini
+    }
+
+    DialogoStato {
+        id: dialogoStato
+        onScelto: (abitudineId, stato) => pagina.oggi.imposta(abitudineId, stato)
+    }
+
+    Flickable {
+        anchors.fill: parent
+        contentWidth: width
+        contentHeight: colonna.implicitHeight + 2 * Stile.margine
+        boundsBehavior: Flickable.StopAtBounds
+        clip: true
+        ScrollBar.vertical: ScrollBar { }
+
+        ColumnLayout {
+            id: colonna
+            x: Stile.margine
+            y: Stile.margine
+            width: parent.width - 2 * Stile.margine
+            spacing: 10
+
+            Label {
+                Layout.fillWidth: true
+                text: pagina.oggi.saluto
+                color: Stile.testo
+                font.pixelSize: Stile.testoTitolo
+                font.weight: Font.Bold
+                wrapMode: Text.Wrap
+                Accessible.role: Accessible.Heading
+            }
+            Label {
+                Layout.fillWidth: true
+                Layout.topMargin: -8
+                text: pagina.oggi.data
+                color: Stile.testoSecondario
+                font.pixelSize: Stile.testoGrande
+                wrapMode: Text.Wrap
+            }
+
+            Riquadro {
+                Layout.fillWidth: true
+                Layout.topMargin: 6
+
+                contentItem: RowLayout {
+                    spacing: 16
+
+                    Piantina {
+                        Layout.preferredWidth: 112
+                        Layout.preferredHeight: 98
+                    }
+                    Label {
+                        Layout.fillWidth: true
+                        text: pagina.oggi.frase
+                        color: Stile.testo
+                        font.pixelSize: Stile.testoGrande
+                        wrapMode: Text.Wrap
+                    }
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.topMargin: 6
+
+                Label {
+                    Layout.fillWidth: true
+                    text: qsTr("Le tue abitudini")
+                    color: Stile.testo
+                    font.pixelSize: 20
+                    font.weight: Font.Bold
+                    wrapMode: Text.Wrap
+                    Accessible.role: Accessible.Heading
+                }
+                Button {
+                    flat: true
+                    text: qsTr("Gestisci")
+                    Material.foreground: Stile.accento
+                    onClicked: pagina.gestioneRichiesta()
+                }
+            }
+
+            Riquadro {
+                Layout.fillWidth: true
+                visible: pagina.oggi.senzaAbitudini
+
+                contentItem: ColumnLayout {
+                    spacing: 12
+
+                    Label {
+                        Layout.fillWidth: true
+                        text: qsTr("Qui c'è spazio per le tue piccole cose. Quando vuoi, aggiungi la prima.")
+                        color: Stile.testoSecondario
+                        font.pixelSize: Stile.testoGrande
+                        wrapMode: Text.Wrap
+                    }
+                    Button {
+                        highlighted: true
+                        text: qsTr("Aggiungi un'abitudine")
+                        onClicked: dialogoAbitudine.apriNuova()
+                    }
+                }
+            }
+
+            Repeater {
+                model: pagina.oggi.abitudini
+
+                delegate: RigaAbitudine {
+                    id: riga
+                    Layout.fillWidth: true
+                    onClicked: pagina.oggi.tocca(abitudineId)
+                    onPressAndHold: dialogoStato.apri(riga)
+                }
+            }
+
+            Label {
+                Layout.fillWidth: true
+                visible: text.length > 0
+                text: pagina.oggi.errore
+                textFormat: Text.PlainText
+                color: Stile.testo
+                wrapMode: Text.Wrap
+            }
+
+            AbstractButton {
+                id: invitoDiario
+                Layout.fillWidth: true
+                Layout.topMargin: 14
+                padding: 16
+                text: qsTr("Vuoi scrivere due righe su oggi?")
+                Accessible.name: text
+                onClicked: pagina.diarioRichiesto()
+
+                background: Rectangle {
+                    radius: Stile.raggioRiga
+                    color: invitoDiario.down || invitoDiario.visualFocus ? Stile.voceAttiva : Stile.riquadro
+                }
+                contentItem: RowLayout {
+                    spacing: 16
+
+                    Icona {
+                        Layout.leftMargin: 3
+                        Layout.rightMargin: 3
+                        nome: "diario"
+                        colore: Stile.accento
+                    }
+                    Label {
+                        Layout.fillWidth: true
+                        text: invitoDiario.text
+                        color: Stile.testo
+                        font.pixelSize: Stile.testoGrande
+                        wrapMode: Text.Wrap
+                    }
+                }
+            }
+        }
+    }
 }

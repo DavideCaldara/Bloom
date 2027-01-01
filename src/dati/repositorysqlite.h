@@ -1,0 +1,37 @@
+#pragma once
+
+#include "dominio/repository.h"
+
+#include <QSqlDatabase>
+
+namespace bloom {
+
+class RepositorioAbitudiniSqlite final : public RepositorioAbitudini
+{
+public:
+    explicit RepositorioAbitudiniSqlite(const QSqlDatabase &db) : m_db(db) {}
+
+    std::vector<Abitudine> tutte() override;
+    std::optional<Abitudine> perId(Id id) override;
+    void inserisci(Abitudine &abitudine) override;
+    void aggiorna(const Abitudine &abitudine) override;
+
+private:
+    QSqlDatabase m_db;
+};
+
+class RepositorioSegniSqlite final : public RepositorioSegni
+{
+public:
+    explicit RepositorioSegniSqlite(const QSqlDatabase &db) : m_db(db) {}
+
+    std::vector<Segno> delGiorno(const Data &data) override;
+    std::optional<StatoSegno> stato(Id abitudineId, const Data &data) override;
+    void imposta(const Segno &segno) override;
+    void rimuovi(Id abitudineId, const Data &data) override;
+
+private:
+    QSqlDatabase m_db;
+};
+
+} // namespace bloom

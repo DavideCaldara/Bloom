@@ -14,7 +14,11 @@ Item {
     readonly property var tracciati: ({
         oggi: "M12 21v-10 M12 14c-5 0-8-3-8-8c5 0 8 3 8 8z M12 11c0-4 3-7 8-7c0 4-3 7-8 7z",
         diario: "M12 6.5c-2-1.7-5-2-8.5-2v13.5c3.5 0 6.5.3 8.5 2c2-1.7 5-2 8.5-2v-13.5c-3.5 0-6.5.3-8.5 2z M12 6.5v13.5",
-        andamento: "M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-12a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2z M4 10h16 M8 3v4 M16 3v4 M8 15l2.5 2 5-4"
+        andamento: "M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-12a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2z M4 10h16 M8 3v4 M16 3v4 M8 15l2.5 2 5-4",
+        spunta: "M5 12.5l4.5 4.5 9.5-10",
+        indietro: "M15 5l-7 7 7 7",
+        su: "M6 15l6-6 6 6",
+        giu: "M6 9l6 6 6-6"
     })
 
     implicitWidth: 24

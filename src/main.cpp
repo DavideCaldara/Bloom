@@ -1,17 +1,56 @@
+#include "dati/archiviosqlite.h"
+#include "dati/orologiosistema.h"
+#include "servizi/servizioabitudini.h"
+#include "servizi/servizioprovacalcoli.h"
+#include "servizi/serviziosegni.h"
+#include "viewmodel/abitudiniviewmodel.h"
+#include "viewmodel/oggiviewmodel.h"
+
+#include <QDir>
 #include <QFontDatabase>
 #include <QGuiApplication>
 #include <QLocale>
 #include <QQmlApplicationEngine>
 #include <QQuickStyle>
 #include <QQuickWindow>
+#include <QStandardPaths>
 #include <QStyleHints>
 #include <QtDebug>
+
+#include <cstdio>
+#include <exception>
+#include <memory>
+#include <string>
 
 #ifdef Q_OS_ANDROID
 #include <QtCore/qnativeinterface.h>
 #endif
 
+using namespace bloom;
+
 namespace {
+
+void scrivi(const std::string &testo, FILE *uscita)
+{
+    std::fwrite(testo.data(), 1, testo.size(), uscita);
+    std::fflush(uscita);
+}
+
+// «--prova-calcoli» (sviluppo): non apre il database dell'app.
+int provaCalcoli()
+{
+    try {
+        ServizioProvaCalcoli prova([]() -> std::unique_ptr<Archivio> {
+            return ArchivioSqlite::apri(ArchivioSqlite::inMemoria);
+        });
+        const ServizioProvaCalcoli::Esito esito = prova.esegui();
+        scrivi(esito.resoconto, stdout);
+        return esito.riuscita ? 0 : 1;
+    } catch (const std::exception &errore) {
+        scrivi(std::string("Prova interrotta: ") + errore.what() + "\n", stderr);
+        return 1;
+    }
+}
 
 // Toglie la schermata di avvio dopo il primo fotogramma, per non mostrare uno schermo vuoto.
 void nascondiSplashAndroid(const QQmlApplicationEngine &motore)
@@ -39,6 +78,26 @@ int main(int argc, char *argv[])
     QGuiApplication app(argc, argv);
     QGuiApplication::setApplicationName(QStringLiteral("Bloom"));
     QGuiApplication::setApplicationVersion(QStringLiteral(BLOOM_VERSIONE));
+
+    const QStringList argomenti = QCoreApplication::arguments();
+    if (argomenti.contains(QStringLiteral("--prova-calcoli")))
+        return provaCalcoli();
+
+    // «--database <file>» (sviluppo): usa un altro file al posto di quello dell'app.
+    QString percorsoDatabase;
+    if (const qsizetype indice = argomenti.indexOf(QStringLiteral("--database")); indice >= 0) {
+        if (indice + 1 >= argomenti.size()) {
+            scrivi("Manca il file dopo --database.\n", stderr);
+            return 1;
+        }
+        percorsoDatabase = argomenti.at(indice + 1);
+    } else {
+        // Cartella privata dell'app: su Android non è accessibile alle altre app.
+        const QString cartella = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+        QDir().mkpath(cartella);
+        percorsoDatabase = QDir(cartella).filePath(QStringLiteral("bloom.db"));
+    }
+
     QLocale::setDefault(QLocale(QLocale::Italian, QLocale::Italy));
     QQuickStyle::setStyle(QStringLiteral("Material"));
     // Solo tema chiaro: quello scuro si definisce nella tappa 7.
@@ -47,11 +106,39 @@ int main(int argc, char *argv[])
     if (QFontDatabase::addApplicationFont(QStringLiteral(":/qt/qml/Bloom/font/Nunito.ttf")) < 0)
         qWarning() << "Font Nunito non caricato: si usa quello di sistema.";
 
+    // L'ordine delle dichiarazioni fa distruggere il motore QML per primo.
+    const OrologioDiSistema orologio;
+    std::unique_ptr<ArchivioSqlite> archivio;
+    try {
+        archivio = ArchivioSqlite::apri(percorsoDatabase);
+    } catch (const std::exception &errore) {
+        // Senza database l'app non può funzionare: mostra solo il motivo.
+        const QString messaggio = QString::fromUtf8(errore.what());
+        qCritical().noquote() << "Database non aperto:" << messaggio;
+        QQmlApplicationEngine motore;
+        motore.setInitialProperties({{QStringLiteral("messaggio"), messaggio}});
+        motore.loadFromModule("Bloom", "FinestraErrore");
+        nascondiSplashAndroid(motore);
+        return motore.rootObjects().isEmpty() ? 1 : QGuiApplication::exec();
+    }
+
+    ServizioAbitudini servizioAbitudini(*archivio, orologio);
+    ServizioSegni servizioSegni(*archivio, orologio);
+    AbitudiniViewModel abitudini(servizioAbitudini);
+    OggiViewModel oggi(servizioSegni, orologio);
+    QObject::connect(&abitudini, &AbitudiniViewModel::abitudiniCambiate, &oggi, &OggiViewModel::aggiorna);
+    // Al ritorno in primo piano il giorno può essere cambiato.
+    QObject::connect(&app, &QGuiApplication::applicationStateChanged, &oggi, &OggiViewModel::controllaOrologio);
+
     QQmlApplicationEngine motore;
     QObject::connect(
         &motore, &QQmlApplicationEngine::objectCreationFailed,
         &app, [] { QCoreApplication::exit(-1); },
         Qt::QueuedConnection);
+    motore.setInitialProperties({
+        {QStringLiteral("oggi"), QVariant::fromValue(&oggi)},
+        {QStringLiteral("abitudini"), QVariant::fromValue(&abitudini)},
+    });
     motore.loadFromModule("Bloom", "Main");
     nascondiSplashAndroid(motore);
 

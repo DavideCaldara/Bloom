@@ -29,13 +29,9 @@ Page {
             Accessible.role: Accessible.Heading
         }
 
-        Pane {
+        Riquadro {
             Layout.fillWidth: true
             padding: 24
-            background: Rectangle {
-                radius: Stile.raggioRiquadro
-                color: Stile.riquadro
-            }
 
             contentItem: Label {
                 text: pagina.messaggio

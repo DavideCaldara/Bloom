@@ -1,11 +1,17 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Controls.Material
 import QtQuick.Layouts
 
-// Finestra dell'app: tre sezioni con la navigazione in basso.
+// Finestra dell'app: tre sezioni con la navigazione in basso, più le pagine
+// che si aprono sopra.
 ApplicationWindow {
     id: finestra
+
+    required property OggiViewModel oggi
+    required property AbitudiniViewModel abitudini
 
     property int sezione: 0
 
@@ -25,25 +31,49 @@ ApplicationWindow {
     Material.background: Stile.sfondo
     Material.foreground: Stile.testo
 
-    StackLayout {
+    StackView {
+        id: pila
         anchors.fill: parent
-        currentIndex: finestra.sezione
 
-        PaginaOggi { }
-        PaginaDiario { }
-        PaginaAndamento { }
+        initialItem: StackLayout {
+            currentIndex: finestra.sezione
+
+            PaginaOggi {
+                oggi: finestra.oggi
+                abitudini: finestra.abitudini
+                onGestioneRichiesta: pila.push(gestioneAbitudini)
+                onDiarioRichiesto: finestra.sezione = 1
+            }
+            PaginaDiario { }
+            PaginaAndamento { }
+        }
+    }
+
+    Component {
+        id: gestioneAbitudini
+
+        PaginaAbitudini {
+            abitudini: finestra.abitudini
+            onIndietro: pila.pop()
+        }
     }
 
     footer: BarraNavigazione {
+        visible: pila.depth === 1
         sezione: finestra.sezione
         onSezioneScelta: indice => finestra.sezione = indice
     }
 
-    // Tasto «indietro» di Android: torna a Oggi; da Oggi lascia che Android
-    // mandi l'app in secondo piano.
+    // Tasto «indietro» di Android, o Esc sul PC: chiude la pagina aperta sopra,
+    // poi torna a Oggi; da Oggi lascia che Android mandi l'app in secondo piano.
     Shortcut {
-        sequences: ["Back"]
-        enabled: Qt.platform.os === "android" && finestra.sezione !== 0
-        onActivated: finestra.sezione = 0
+        sequences: ["Back", "Esc"]
+        enabled: pila.depth > 1 || finestra.sezione !== 0
+        onActivated: {
+            if (pila.depth > 1)
+                pila.pop()
+            else
+                finestra.sezione = 0
+        }
     }
 }

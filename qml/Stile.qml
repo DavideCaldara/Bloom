@@ -17,6 +17,7 @@ QtObject {
     readonly property int testoNormale: 15
 
     readonly property int raggioRiquadro: 24
+    readonly property int raggioRiga: 18
     readonly property int margine: 20
     readonly property int altezzaTocco: 44
 }

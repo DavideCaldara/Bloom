@@ -23,12 +23,25 @@ Rimandato: ricordi del diario, correlazioni con l'umore, note sul perché un'abi
 Navigazione in basso con tre voci: Oggi, Diario, Andamento. Le impostazioni si aprono da un'icona in Oggi.
 
 ### Oggi
-- Saluto secondo l'ora, data, Bloom con una frase breve.
+- Saluto secondo l'ora, data, Bloom con una frase breve (testi qui sotto).
 - Una riga per ogni abitudine attiva, con cerchio vuoto, mezzo o pieno.
-- Un tocco alterna fatto e non segnato; una pressione lunga apre tutti gli stati disponibili.
+- Un tocco alterna fatto e non segnato; da `minimo` passa a `fatto`. Una pressione lunga apre tutti gli stati disponibili.
 - Senza abitudini, un invito calmo ad aggiungere la prima.
-- Invito ad aprire la pagina di diario del giorno.
-- Gestione delle abitudini: aggiungere, rinominare, riordinare, archiviare e ripristinare.
+- Invito ad aprire la pagina di diario del giorno: porta alla sezione Diario.
+- Gestione delle abitudini: aggiungere, rinominare, riordinare, archiviare e ripristinare. Dopo la creazione si modificano nome e descrizione del minimo, non il tipo, che cambierebbe il senso dello storico. I nomi doppi sono ammessi. Un'abitudine nuova o ripristinata va in fondo all'elenco.
+- L'icona delle impostazioni compare dalla tappa 6.
+
+| Quando | Testo |
+| --- | --- |
+| Dalle 5 alle 12 | Buongiorno |
+| Dalle 12 alle 18 | Buon pomeriggio |
+| Dalle 18 alle 5 | Buonasera |
+| Nessuna abitudine attiva | Ciao, sono Bloom. Cominciamo con calma. |
+| Nessun segno oggi | Sono qui, senza fretta. |
+| Almeno un segno | Un po' di cura c'è già. |
+| Tutte segnate, anche al minimo | Che bella giornata di cura. |
+| Invito senza abitudini | Qui c'è spazio per le tue piccole cose. Quando vuoi, aggiungi la prima. |
+| Invito al diario | Vuoi scrivere due righe su oggi? |
 
 ### Diario
 - Umore facoltativo: Pesante, Così così, Serena.
@@ -50,11 +63,14 @@ Navigazione in basso con tre voci: Oggi, Diario, Andamento. Le impostazioni si a
 | Regola | Definizione |
 | --- | --- |
 | Stati | `fatto`, `minimo`, oppure nessun segno |
+| Quando c'è `minimo` | Solo per le abitudini da fare con una descrizione del minimo. Se la descrizione viene tolta, i segni già messi restano |
 | Abitudine da evitare | Ammette solo `fatto` (mostrato come «riuscito») o nessun segno |
-| Abitudine attiva in un giorno | Creata in quel giorno o prima, e non ancora archiviata a quella data |
+| Abitudine attiva in un giorno | Creata in quel giorno o prima, e non archiviata: conta fino al giorno prima dell'archiviazione. Un segno messo il giorno dell'archiviazione resta nello storico e vale per il giorno di cura, ma non entra nel punteggio |
+| Ripristino | Svuota `archiviata_il`: i giorni passati in archivio tornano a contare come attivi |
 | Pagina di diario valida | Contiene testo non vuoto o un umore |
 | Giorno di cura | Almeno un segno, anche `minimo`, oppure una pagina valida |
 | Costanza | Giorni di cura negli ultimi 7, oggi compreso. Nella prima settimana il totale è il numero di giorni dal primo utilizzo |
+| Primo utilizzo | La data più vecchia tra creazione delle abitudini, segni e pagine di diario. Si ricava, non si memorizza |
 | Punteggio del giorno | Somma dei segni (`fatto` = 1, `minimo` = 0,5) divisa per le abitudini attive; senza abitudini attive vale 0 |
 | Colore del mosaico | Neutro: nessuna cura. Chiaro: punteggio fino a 1/3, o solo diario. Medio: oltre 1/3 e fino a 2/3. Intenso: oltre 2/3 |
 | Passi di Bloom | Numero totale di giorni di cura, senza scendere mai sotto il massimo già raggiunto |
@@ -72,7 +88,7 @@ SQLite nella cartella privata dell'app. Date come testo `AAAA-MM-GG`, locali e s
 | `abitudini` | `id`, `nome`, `tipo` (`da_fare`, `da_evitare`), `descrizione_minimo`, `ordine`, `creata_il`, `archiviata_il` | `nome` non vuoto |
 | `segni` | `abitudine_id`, `data`, `stato` (`fatto`, `minimo`) | Chiave `abitudine_id` + `data` |
 | `pagine_diario` | `data`, `umore` (`pesante`, `cosi_cosi`, `serena`, o nullo), `testo`, `aggiornata_il` | Chiave `data` |
-| `stato_bloom` | `passi_massimi` | Una sola riga |
+| `stato_bloom` | `passi_massimi` | Una sola riga. Creata dalla prima migrazione, usata dalla tappa 5 |
 
 Un giorno non segnato non ha righe in `segni`. Punteggio, costanza e colori si calcolano, non si memorizzano.
 
