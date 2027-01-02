@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.25)
 
 project(Bloom
-    VERSION 0.3.0
+    VERSION 0.3.1
     DESCRIPTION "App personale per abitudini quotidiane e diario"
     LANGUAGES CXX)
 
@@ -139,6 +139,7 @@ qt_add_qml_module(bloom
         qml/DisegnoBloom.qml
         qml/EditorPagina.qml
         qml/EntrataLaterale.qml
+        qml/EtichettaUmore.qml
         qml/FinestraErrore.qml
         qml/Icona.qml
         qml/IntestazionePagina.qml

@@ -249,6 +249,7 @@ void AndamentoViewModel::leggiCalendario()
         return;
     const Abitudine &abitudine = calendario->abitudine;
     m_nomeAbitudine = QString::fromStdString(abitudine.nome);
+    m_coloreAbitudine = QString::fromStdString(abitudine.aspetto.colore);
     m_daEvitare = abitudine.tipo == TipoAbitudine::DaEvitare;
     m_descrizioneMinimo = QString::fromStdString(abitudine.descrizioneMinimo.value_or(std::string()));
     m_totale = totalePer(*calendario);

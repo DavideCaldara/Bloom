@@ -35,6 +35,8 @@ class AndamentoViewModel : public QObject
     Q_PROPERTY(bloom::ModelloAbitudini *abitudini READ abitudini CONSTANT)
     // Quella scelta, con i suoi giorni e il totale del mese.
     Q_PROPERTY(QString nomeAbitudine READ nomeAbitudine NOTIFY cambiato)
+    // Nome del catalogo, vuoto se non scelto.
+    Q_PROPERTY(QString coloreAbitudine READ coloreAbitudine NOTIFY cambiato)
     Q_PROPERTY(bool daEvitare READ daEvitare NOTIFY cambiato)
     Q_PROPERTY(QString descrizioneMinimo READ descrizioneMinimo NOTIFY cambiato)
     Q_PROPERTY(QString totale READ totale NOTIFY cambiato)
@@ -59,6 +61,7 @@ public:
     ModelloGiorni *mosaico() { return &m_mosaico; }
     ModelloAbitudini *abitudini() { return &m_abitudini; }
     QString nomeAbitudine() const { return m_nomeAbitudine; }
+    QString coloreAbitudine() const { return m_coloreAbitudine; }
     bool daEvitare() const { return m_daEvitare; }
     QString descrizioneMinimo() const { return m_descrizioneMinimo; }
     QString totale() const { return m_totale; }
@@ -112,6 +115,7 @@ private:
     ModelloAbitudini m_abitudini;
     qint64 m_scelta = 0;
     QString m_nomeAbitudine;
+    QString m_coloreAbitudine;
     bool m_daEvitare = false;
     QString m_descrizioneMinimo;
     QString m_totale;

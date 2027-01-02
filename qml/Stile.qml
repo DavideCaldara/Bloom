@@ -57,6 +57,18 @@ QtObject {
         }
     }
 
+    // Giorni del calendario di un'abitudine. Senza scelta valgono i verdi del mosaico.
+    function giornoFatto(nome: string): color {
+        return nome.length > 0 ? coloreAbitudine(nome) : mosaicoIntenso
+    }
+
+    // Lo stesso colore attenuato sul riquadro, quanto basta perché il numero si legga.
+    function giornoMinimo(nome: string): color {
+        if (nome.length === 0)
+            return mosaicoMedio
+        return Qt.tint(riquadro, Qt.alpha(coloreAbitudine(nome), scuro ? 0.4 : 0.5))
+    }
+
     function coloreUmore(umore: int): color {
         return umori[umore]
     }

@@ -22,6 +22,7 @@ Page {
 
         property string giorno
 
+        colore: pagina.andamento.coloreAbitudine
         onScelto: (abitudineId, stato) => pagina.andamento.impostaScelta(giorno, stato)
     }
 
@@ -43,6 +44,7 @@ Page {
                 Layout.fillWidth: true
                 andamento: pagina.andamento
                 giorni: pagina.andamento.calendario
+                colore: pagina.andamento.coloreAbitudine
                 onGiornoToccato: giorno => {
                     dialogoStato.giorno = giorno
                     dialogoStato.apriCon(pagina.andamento.titoloDi(giorno), pagina.andamento.statoDi(giorno),

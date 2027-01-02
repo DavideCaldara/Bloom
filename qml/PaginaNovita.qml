@@ -12,6 +12,16 @@ Page {
 
     readonly property var versioni: [
         {
+            versione: "0.3.1",
+            titolo: qsTr("Più comoda da leggere"),
+            novita: [
+                { titolo: qsTr("Il diario in lettura"),
+                  testo: qsTr("Le pagine già scritte si aprono da leggere. Per cambiarle tocca «Modifica».") },
+                { titolo: qsTr("Calendari a colori"), testo: qsTr("Il calendario di un'abitudine usa il colore che le hai dato.") },
+                { titolo: qsTr("Oggi più pulita"), testo: qsTr("Non c'è più la barra di scorrimento a lato.") }
+            ]
+        },
+        {
             versione: "0.3.0",
             titolo: qsTr("Più a modo tuo"),
             novita: [

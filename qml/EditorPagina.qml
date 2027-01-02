@@ -14,6 +14,8 @@ ColumnLayout {
     required property string suggerimento
     // Con la tastiera a schermo resta solo il necessario, per lasciare spazio al testo.
     readonly property bool tastieraAperta: InputMethod.visible
+    // Una pagina già scritta si apre in lettura: un tocco sul testo non la modifica.
+    property bool inModifica: false
 
     // Quanto la tastiera copre un elemento, se la finestra non si è già ristretta da sola.
     function copertura(elemento: Item): real {
@@ -33,9 +35,38 @@ ColumnLayout {
         InputMethod.commit()
         campo.text = paginaDiario.testo
         campo.caricamento = false
+        scegliModo()
+    }
+
+    // In lettura se c'è qualcosa da rileggere ed è salvato, altrimenti in modifica.
+    function scegliModo(): void {
+        inModifica = !paginaDiario.salvata
+    }
+
+    function modifica(): void {
+        inModifica = true
+        campo.cursorPosition = campo.length
+        campo.forceActiveFocus()
+    }
+
+    // Torna in lettura solo se il salvataggio riesce.
+    function salva(): void {
+        InputMethod.commit()
+        if (!paginaDiario.salva())
+            return
+        // Lascia il campo, così la tastiera si chiude.
+        campo.focus = false
+        scegliModo()
     }
 
     Component.onCompleted: carica()
+    // Rientrando nella sezione si ricomincia dalla lettura.
+    onVisibleChanged: {
+        if (visible) {
+            paginaDiario.salva()
+            scegliModo()
+        }
+    }
 
     Connections {
         target: editor.paginaDiario
@@ -44,15 +75,20 @@ ColumnLayout {
 
     Label {
         Layout.fillWidth: true
-        visible: !editor.tastieraAperta
+        visible: editor.inModifica && !editor.tastieraAperta
         text: qsTr("Come ti senti?")
         color: Stile.testoSecondario
         wrapMode: Text.Wrap
     }
     SceltaUmore {
         Layout.fillWidth: true
-        visible: !editor.tastieraAperta
+        visible: editor.inModifica && !editor.tastieraAperta
         pagina: editor.paginaDiario
+    }
+    EtichettaUmore {
+        visible: !editor.inModifica && text.length > 0
+        umore: editor.paginaDiario.umore
+        text: editor.paginaDiario.nomeUmore(editor.paginaDiario.umore)
     }
 
     Riquadro {
@@ -65,7 +101,7 @@ ColumnLayout {
 
             // Quando lo spazio si restringe, per esempio con la tastiera, il cursore resta in vista.
             function mostraCursore(): void {
-                if (!campo.activeFocus)
+                if (!campo.activeFocus || campo.readOnly)
                     return
                 const cursore = campo.cursorRectangle
                 const fondo = cursore.y + cursore.height + campo.bottomPadding
@@ -100,7 +136,7 @@ ColumnLayout {
                 background: null
                 textFormat: TextEdit.PlainText
                 wrapMode: TextEdit.Wrap
-                readOnly: !editor.paginaDiario.leggibile
+                readOnly: !editor.inModifica || !editor.paginaDiario.leggibile
                 color: Stile.testo
                 font.pixelSize: Stile.testoGrande
                 Accessible.name: editor.suggerimento
@@ -112,7 +148,7 @@ ColumnLayout {
                     y: campo.topPadding
                     width: campo.width - campo.leftPadding - campo.rightPadding
                     visible: campo.length === 0 && campo.preeditText.length === 0
-                    text: editor.suggerimento
+                    text: editor.inModifica ? editor.suggerimento : qsTr("Solo l'umore")
                     color: Stile.testoSecondario
                     font.pixelSize: Stile.testoGrande
                     wrapMode: Text.Wrap
@@ -147,11 +183,12 @@ ColumnLayout {
             wrapMode: Text.Wrap
         }
         PulsantePieno {
-            text: qsTr("Salva pagina")
+            text: editor.inModifica ? qsTr("Salva pagina") : qsTr("Modifica")
             onClicked: {
-                // Lascia il campo, così la tastiera si chiude.
-                if (editor.paginaDiario.salva())
-                    campo.focus = false
+                if (editor.inModifica)
+                    editor.salva()
+                else
+                    editor.modifica()
             }
         }
     }

@@ -100,19 +100,10 @@ Page {
                             font.weight: Font.DemiBold
                             wrapMode: Text.Wrap
                         }
-                        Label {
+                        EtichettaUmore {
                             visible: text.length > 0
+                            umore: voce.umore
                             text: voce.nomeUmore
-                            color: Stile.testo
-                            font.pixelSize: 13
-                            leftPadding: 10
-                            rightPadding: 10
-                            topPadding: 4
-                            bottomPadding: 4
-                            background: Rectangle {
-                                radius: height / 2
-                                color: Stile.coloreUmore(voce.umore)
-                            }
                         }
                     }
                     Label {

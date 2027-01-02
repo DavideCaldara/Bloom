@@ -11,6 +11,8 @@ ColumnLayout {
 
     required property AndamentoViewModel andamento
     required property ModelloGiorni giorni
+    // Nel calendario, colore dell'abitudine; vuoto per i verdi del mosaico.
+    property string colore
     signal giornoToccato(string giorno)
 
     // Mentre si cambia mese le caselle prendono subito i colori nuovi.
@@ -99,6 +101,7 @@ ColumnLayout {
                 y: settimana * mese.lato
                 width: mese.lato
                 height: mese.lato
+                colore: mese.colore
                 sfumata: !mese.cambioMese
                 onClicked: mese.giornoToccato(giorno)
             }

@@ -29,7 +29,7 @@ Navigazione in basso con tre voci: Oggi, Diario, Andamento. Le impostazioni si a
 - Senza abitudini, un invito calmo ad aggiungere la prima.
 - Invito ad aprire la pagina di diario del giorno: porta alla sezione Diario. Se la pagina è già scritta, invita a rileggerla.
 - Gestione delle abitudini: aggiungere, rinominare, riordinare, archiviare e ripristinare. Dopo la creazione si modificano nome e descrizione del minimo, non il tipo, che cambierebbe il senso dello storico. I nomi doppi sono ammessi. Un'abitudine nuova o ripristinata va in fondo all'elenco.
-- Ogni abitudine può avere un colore e un'icona, facoltativi, scelti quando si crea o si modifica. Il colore tinge il cerchio e l'icona; si vedono in Oggi, nella gestione, nell'elenco di Andamento e nella finestra di un giorno. Mosaico e calendario restano verdi.
+- Ogni abitudine può avere un colore e un'icona, facoltativi, scelti quando si crea o si modifica. Il colore tinge il cerchio e l'icona; si vedono in Oggi, nella gestione, nell'elenco di Andamento e nella finestra di un giorno. Nel calendario dell'abitudine colora i giorni segnati, più tenue quelli al minimo; il mosaico, che le riunisce tutte, resta verde.
 - Quando Bloom passa a un nuovo stadio, il disegno nuovo sfuma sul vecchio con una lieve crescita, in circa un secondo. Non ci sono altre animazioni di Bloom, nemmeno al tocco.
 - Il passaggio si vede in Oggi, una volta sola: se avviene altrove, al ritorno in Oggi. Se si saltano più stadi si vede solo il passaggio all'ultimo. Se l'app si chiude prima, alla riapertura Bloom è già cresciuta, senza animazione.
 - La frase della crescita sostituisce quella del giorno finché non si esce da Oggi o non si tocca un'abitudine.
@@ -53,7 +53,8 @@ Navigazione in basso con tre voci: Oggi, Diario, Andamento. Le impostazioni si a
 ### Diario
 - Umore facoltativo: Pesante, Così così, Sereno. Un secondo tocco sull'umore scelto lo toglie.
 - Campo di testo a tutta pagina, senza limite di lunghezza.
-- Pulsante «Salva pagina», più salvataggio automatico dopo una pausa di un secondo e mezzo nella scrittura, cambiando sezione o pagina, chiudendo la finestra e quando l'app va in secondo piano. Accanto al pulsante una scritta discreta dice quando la pagina è salvata.
+- Una pagina già scritta, di oggi o passata, si apre in lettura: testo e umore scelto si vedono ma non cambiano al tocco. «Modifica» permette di scrivere, con il cursore in fondo al testo; «Salva pagina» riporta in lettura, e così uscire dalla sezione e rientrarci. Una pagina vuota si apre subito in modifica.
+- Pulsante «Salva pagina», in modifica, più salvataggio automatico dopo una pausa di un secondo e mezzo nella scrittura, cambiando sezione o pagina, chiudendo la finestra e quando l'app va in secondo piano. Accanto al pulsante una scritta discreta dice quando la pagina è salvata.
 - Se il salvataggio non riesce, il testo resta sullo schermo e si può riprovare.
 - Una pagina svuotata, senza testo né umore, viene tolta, anche se è di un giorno passato.
 - Se la giornata finisce mentre si scrive, il testo resta nella pagina aperta. Quella nuova compare rientrando nella sezione Diario o riportando l'app in primo piano.
@@ -65,7 +66,7 @@ Navigazione in basso con tre voci: Oggi, Diario, Andamento. Le impostazioni si a
 | Campo vuoto, oggi | Scrivi quello che vuoi, anche poco. |
 | Campo vuoto, giorno passato | Scrivi quello che vuoi ricordare. |
 | Nessuna pagina passata | Qui ritroverai le pagine dei giorni passati. |
-| Pagina passata senza testo | Solo l'umore |
+| Pagina senza testo, in lettura e nell'elenco | Solo l'umore |
 | Pagina salvata | Salvata |
 | Salvataggio non riuscito | Non è stato possibile salvare. Il testo è ancora qui: puoi riprovare. |
 
@@ -202,16 +203,20 @@ Il tema cambia subito, anche con l'app aperta. La schermata di avvio segue sempr
 
 | Colore di un'abitudine | Tema chiaro | Tema scuro |
 | --- | --- | --- |
-| Verde, senza scelta | `#35705A` | `#5FD4B0` |
+| Verde, senza scelta (nel calendario, i verdi del mosaico) | `#35705A` | `#5FD4B0` |
 | Azzurro | `#2F6F9F` | `#8CC4F0` |
 | Lilla | `#7458A8` | `#C3A6EE` |
 | Malva | `#96487F` | `#E6A3CE` |
 | Pesca | `#A65A2A` | `#F2B48E` |
 | Miele | `#826400` | `#E3C66A` |
 
+Nel calendario un giorno al minimo usa il colore dell'abitudine al 50% sul riquadro, al 40% nel tema scuro.
+
 Icone delle abitudini: foglia, goccia, mela, tazza, movimento, cuore, luna, sole, libro, matita, musica, telefono, casa.
 
 Animazioni, tra 100 e 280 millisecondi salvo la crescita di Bloom: il segno di un'abitudine, il passaggio tra schede e tra mesi con un breve scorrimento, il colore di un giorno appena segnato, la scelta dell'umore, la frase di Bloom, la scritta «Salvata», le righe in gestione che scorrono al loro posto, righe e pulsanti che cedono appena sotto il dito.
+
+La schermata Oggi scorre senza barra laterale.
 
 Font Nunito, incluso nell'app. Titoli 28 px, testo 15–17 px, aree da toccare alte almeno 44 px.
 

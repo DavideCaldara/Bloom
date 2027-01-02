@@ -231,7 +231,7 @@ Con lo stesso percorso di Qt e un database di prova nuovo. Senza `--tema` vale l
 2. Tocca l'abitudine: la spunta nel cerchio si legge e spunta il fiore. Apri «Gestisci» e crea un'abitudine con un minimo; in Oggi tienila premuta e scegli «Al minimo».
 3. Nel Diario scrivi una riga inventata e scegli un umore: testo, umori e «Salva pagina» si leggono.
 4. In Andamento i giorni con più cura sono i più luminosi, e la legenda segue lo stesso ordine. Apri un giorno, poi il calendario di un'abitudine.
-5. In Impostazioni guarda l'avviso di «Esporta backup» e apri Novità: in cima c'è la 0.3.0, e in fondo alle impostazioni «Bloom 0.3.0».
+5. In Impostazioni guarda l'avviso di «Esporta backup» e apri Novità: in cima c'è la versione attuale, la stessa in fondo alle impostazioni.
 
 Chiudi e riapri lo stesso database con il tema chiaro: cambiano solo i suggerimenti nei campi, come «Nome», un po' più scuri di prima:
 
@@ -258,6 +258,24 @@ Con la stessa finestra aperta:
 Chi usava già l'app ritrova abitudini, segni e diario: il database si aggiorna da solo alla prima apertura. Per provarlo usa il database di una tappa precedente.
 
 Sul telefono, in più: con il tema scuro l'avvio ha lo sfondo scuro e passa all'app senza lampi; l'icona resta chiara; ora, batteria e comandi in basso si leggono nei due temi, anche cambiando tema dalle impostazioni rapide con Bloom aperta.
+
+## Provare la 0.3.1
+
+Con lo stesso percorso di Qt e un database di prova nuovo:
+
+```powershell
+.\build\desktop\bloom.exe --database "$env:TEMP\bloom-correzioni.db" --simula-giorni 29
+```
+
+1. In Oggi restringi l'altezza della finestra e scorri: a destra non compare nessuna barra.
+2. Apri il Diario: la pagina è vuota e si può scrivere subito. Scrivi qualche riga inventata, scegli un umore e tocca «Salva pagina»: si passa in lettura, con l'umore in un'etichetta.
+3. Tocca il testo: non succede nulla. Tocca «Modifica»: il cursore è in fondo al testo e tornano gli umori.
+4. Scrivi ancora una parola e, senza salvare, passa a Oggi e torna al Diario: la pagina è in lettura e la parola c'è.
+5. Tocca «Modifica», cancella tutto, togli l'umore e salva: la pagina resta in modifica, perché è vuota.
+6. In «Gestisci» dai un colore e una descrizione del minimo all'abitudine. Nel suo calendario, in Andamento, i giorni fatti hanno quel colore. Tocca un giorno e scegli «Al minimo»: metà casella ha lo stesso colore, più tenue. Il mosaico resta verde.
+7. Rimetti il colore Verde: il calendario è come prima. Ripeti con `--tema scuro`, togliendo `--simula-giorni`.
+
+Sul telefono, in più: in lettura un tocco sul testo non apre la tastiera; «Modifica» la apre e «Salva pagina» la chiude. Anche una pagina passata si apre in lettura.
 
 ## Regole di calcolo
 

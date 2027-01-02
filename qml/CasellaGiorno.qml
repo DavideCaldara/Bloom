@@ -12,6 +12,8 @@ AbstractButton {
     required property int aspetto
     required property bool modificabile
     required property string descrizione
+    // Nel calendario, colore dell'abitudine; vuoto per i verdi del mosaico.
+    property string colore
     // Se vero, il colore nuovo sfuma sul vecchio.
     property bool sfumata: true
 
@@ -22,13 +24,13 @@ AbstractButton {
         switch (aspetto) {
         case ModelloGiorni.Chiaro: return Stile.mosaicoChiaro
         case ModelloGiorni.Medio: return Stile.mosaicoMedio
-        case ModelloGiorni.Intenso:
-        case ModelloGiorni.Fatto: return Stile.mosaicoIntenso
+        case ModelloGiorni.Intenso: return Stile.mosaicoIntenso
+        case ModelloGiorni.Fatto: return Stile.giornoFatto(colore)
         default: return Stile.riquadro
         }
     }
     // Il minimo riempie solo la metà sinistra.
-    property color tintaSinistra: aspetto === ModelloGiorni.Minimo ? Stile.mosaicoMedio : tinta
+    property color tintaSinistra: aspetto === ModelloGiorni.Minimo ? Stile.giornoMinimo(colore) : tinta
     property color tintaDestra: tinta
 
     Behavior on tintaSinistra { enabled: casella.sfumata; ColorAnimation { duration: 200 } }
