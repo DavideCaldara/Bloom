@@ -32,7 +32,6 @@ Page {
         contentHeight: colonna.implicitHeight + 2 * Stile.margine + SafeArea.margins.bottom
         boundsBehavior: Flickable.StopAtBounds
         clip: true
-        ScrollBar.vertical: ScrollBar { }
 
         ColumnLayout {
             id: colonna

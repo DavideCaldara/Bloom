@@ -277,6 +277,20 @@ Con lo stesso percorso di Qt e un database di prova nuovo:
 
 Sul telefono, in più: in lettura un tocco sul testo non apre la tastiera; «Modifica» la apre e «Salva pagina» la chiude. Anche una pagina passata si apre in lettura.
 
+## Provare la 0.3.2
+
+Con lo stesso percorso di Qt e un database di prova nuovo:
+
+```powershell
+.\build\desktop\bloom.exe --database "$env:TEMP\bloom-barre.db" --simula-giorni 29
+```
+
+1. Nel Diario scrivi un testo inventato più lungo del riquadro e tocca «Salva pagina». Scorri: a destra non compare nessuna barra e il testo arriva fino in fondo.
+2. Tocca «Modifica» e continua a scrivere in fondo: il cursore resta in vista.
+3. Restringi l'altezza della finestra e scorri «Gestisci», Andamento, il calendario di un'abitudine, Impostazioni, Novità e l'elenco delle pagine passate: nessuna barra. Lo stesso nella finestra di un giorno aperta dal mosaico.
+
+Sul telefono, in più: in modifica, con la tastiera aperta, il cursore resta in vista.
+
 ## Regole di calcolo
 
 Le regole di calcolo si controllano su dati inventati, in memoria; ogni riga deve iniziare con `ok`:

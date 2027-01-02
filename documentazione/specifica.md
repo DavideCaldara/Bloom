@@ -216,7 +216,7 @@ Icone delle abitudini: foglia, goccia, mela, tazza, movimento, cuore, luna, sole
 
 Animazioni, tra 100 e 280 millisecondi salvo la crescita di Bloom: il segno di un'abitudine, il passaggio tra schede e tra mesi con un breve scorrimento, il colore di un giorno appena segnato, la scelta dell'umore, la frase di Bloom, la scritta «Salvata», le righe in gestione che scorrono al loro posto, righe e pulsanti che cedono appena sotto il dito.
 
-La schermata Oggi scorre senza barra laterale.
+Tutte le schermate, compresi i dialoghi e la pagina del diario, scorrono senza barra laterale.
 
 Font Nunito, incluso nell'app. Titoli 28 px, testo 15–17 px, aree da toccare alte almeno 44 px.
 

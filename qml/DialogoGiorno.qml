@@ -43,7 +43,6 @@ DialogoBase {
             contentHeight: righe.implicitHeight
             boundsBehavior: Flickable.StopAtBounds
             clip: true
-            ScrollBar.vertical: ScrollBar { }
 
             ColumnLayout {
                 id: righe

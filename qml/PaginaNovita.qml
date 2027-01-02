@@ -12,6 +12,14 @@ Page {
 
     readonly property var versioni: [
         {
+            versione: "0.3.2",
+            titolo: qsTr("Più spazio al contenuto"),
+            novita: [
+                { titolo: qsTr("Pagine più pulite"),
+                  testo: qsTr("La barra di scorrimento non c'è più in nessuna pagina, nemmeno nel diario.") }
+            ]
+        },
+        {
             versione: "0.3.1",
             titolo: qsTr("Più comoda da leggere"),
             novita: [
@@ -65,7 +73,6 @@ Page {
         contentHeight: colonna.implicitHeight + 2 * Stile.margine + SafeArea.margins.bottom
         boundsBehavior: Flickable.StopAtBounds
         clip: true
-        ScrollBar.vertical: ScrollBar { }
 
         ColumnLayout {
             id: colonna

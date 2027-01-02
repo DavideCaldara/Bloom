@@ -59,7 +59,6 @@ Page {
             spacing: 10
             clip: true
             boundsBehavior: Flickable.StopAtBounds
-            ScrollBar.vertical: ScrollBar { }
             model: pagina.diario.passate
 
             delegate: Premibile {

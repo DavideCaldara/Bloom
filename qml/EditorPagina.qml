@@ -113,7 +113,6 @@ ColumnLayout {
 
             clip: true
             boundsBehavior: Flickable.StopAtBounds
-            ScrollBar.vertical: ScrollBar { }
             onHeightChanged: Qt.callLater(mostraCursore)
 
             TextArea.flickable: TextArea {

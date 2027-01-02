@@ -31,7 +31,6 @@ Page {
         contentHeight: colonna.implicitHeight + 2 * Stile.margine + SafeArea.margins.bottom
         boundsBehavior: Flickable.StopAtBounds
         clip: true
-        ScrollBar.vertical: ScrollBar { }
 
         // Quando una riga si sposta, arriva o va via, tutto il resto scorre al suo posto.
         Column {
